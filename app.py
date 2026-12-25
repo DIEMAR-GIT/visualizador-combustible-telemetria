@@ -109,119 +109,222 @@ ARREGLOS_GID      = "33208473"
 # ── GASTO COMBUSTIBLE ACTUAL (misma planilla, otra hoja) ──────────────────
 DARK_CSS = """
 <style>
-/* Tema oscuro base en .streamlit/config.toml; acá solo ajustes finos.
-   Sin override global de color: los colores de etiquetas/valores se respetan. */
-[data-testid="stAppViewContainer"] { background: #0f172a; }
-section[data-testid="stMain"] { background: #0f172a; }
-[data-testid="stHeader"] { background: rgba(15,23,42,0.85); backdrop-filter: blur(6px); }
-[data-testid="stSidebar"] { background: #1e293b; border-right: 1px solid #334155; }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
+:root {
+    --bg:#070b14; --surface:#0b1220; --surface-2:#0f1729; --line:rgba(148,163,184,.14); --line-2:rgba(148,163,184,.24);
+    --text:#e2e8f0; --muted:#8b9ab3; --dim:#5b6b85;
+    --accent:#22d3ee; --accent-2:#3b82f6; --glow:rgba(34,211,238,.18);
+    --good:#0aac23; --warn:#fbb315; --serious:#f18a59; --crit:#dc3c3d;
+    --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+html, body, [class*="css"], .stMarkdown, .stText, p, label, input, textarea, button, select {
+    font-family:'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+}
+/* ── Fondo: grilla técnica muy sutil + halo de color ───────────────────── */
+[data-testid="stAppViewContainer"] {
+    background:
+        radial-gradient(1200px 600px at 85% -10%, rgba(59,130,246,.10), transparent 60%),
+        radial-gradient(900px 500px at -10% 10%, rgba(34,211,238,.06), transparent 60%),
+        linear-gradient(rgba(148,163,184,.035) 1px, transparent 1px) 0 0/32px 32px,
+        linear-gradient(90deg, rgba(148,163,184,.035) 1px, transparent 1px) 0 0/32px 32px,
+        var(--bg);
+}
+section[data-testid="stMain"] { background:transparent; }
+.block-container { padding-top:2.2rem; max-width:1500px; }
+[data-testid="stHeader"] { background:rgba(7,11,20,.6); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+#MainMenu, footer { visibility:hidden; }
+/* ── Barra lateral ─────────────────────────────────────────────────────── */
+[data-testid="stSidebar"] { background:linear-gradient(180deg,#0a1120 0%,#070b14 100%); border-right:1px solid var(--line); }
 [data-testid="stSidebar"] [data-baseweb="select"] > div,
-[data-testid="stSidebar"] [data-baseweb="input"] > div {
-    background: #0f172a; border-color: #334155;
+[data-testid="stSidebar"] [data-baseweb="input"] > div { background:var(--surface); border-color:var(--line-2); border-radius:10px; }
+[data-testid="stSidebar"] label p { color:var(--muted); font-weight:600; font-size:.78rem; letter-spacing:.02em; }
+.brand { display:flex; align-items:center; gap:10px; padding:4px 2px 14px; margin-bottom:10px; border-bottom:1px solid var(--line); }
+.brand-mark { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-size:1.05rem;
+    background:linear-gradient(135deg,rgba(34,211,238,.25),rgba(59,130,246,.25)); border:1px solid rgba(34,211,238,.45);
+    box-shadow:0 0 18px var(--glow); }
+.brand-name { font-weight:800; font-size:.95rem; color:#f8fafc; letter-spacing:.01em; line-height:1.1; }
+.brand-sub  { font-family:var(--mono); font-size:.62rem; color:var(--accent); letter-spacing:.16em; text-transform:uppercase; }
+.nav-label  { font-family:var(--mono); font-size:.62rem; color:var(--dim); letter-spacing:.18em; text-transform:uppercase; margin:6px 0 6px 2px; }
+/* Menú: el radio de navegación se dibuja como lista de botones
+   (selectores para Streamlit nuevo [data-testid=stRadioOption] y viejo [role=radiogroup] > label) */
+[data-testid="stSidebar"] [role="radiogroup"] { gap:2px; width:100%; }
+[data-testid="stSidebar"] [role="radiogroup"] > div { width:100%; }
+[data-testid="stSidebar"] [data-testid="stRadioOption"],
+[data-testid="stSidebar"] [role="radiogroup"] > label {
+    margin:0; padding:9px 12px; border-radius:10px; border:1px solid transparent; width:100%; cursor:pointer;
+    transition:background .15s, border-color .15s;
 }
-[data-baseweb="popover"] ul, [data-baseweb="menu"] { background: #1e293b !important; }
-[data-baseweb="popover"] li { color: #e2e8f0 !important; }
-[data-baseweb="popover"] li:hover, [data-baseweb="popover"] li[aria-selected="true"] { background: #334155 !important; }
-[data-testid="stSidebar"] label p { color: #cbd5e1; font-weight: 600; }
-[data-testid="stCaptionContainer"], .stCaption { color: #94a3b8; }
-[data-testid="stMetricValue"] { color: #f1f5f9; }
-[data-testid="stMetricLabel"] p { color: #94a3b8; }
-[data-testid="stExpander"] details { border-color: #334155; background: #172033; }
-[data-testid="stDataFrame"] { border: 1px solid #334155; border-radius: 8px; }
-.stTabs [data-baseweb="tab-list"] { border-bottom: 1px solid #334155; }
-.kpi-card {
-    background: #1e293b; border-radius: 14px; padding: 24px 28px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.4); text-align: center;
-    border-left: 5px solid #2563eb; margin-bottom: 16px;
+[data-testid="stSidebar"] [data-testid="stRadioOption"] > div > div:first-child:not([data-testid]),
+[data-testid="stSidebar"] [role="radiogroup"] > label > div:first-child:not([data-testid]) { display:none; }
+[data-testid="stSidebar"] [data-testid="stRadioOption"] p,
+[data-testid="stSidebar"] [role="radiogroup"] > label p { color:#b6c2d6; font-weight:600; font-size:.86rem; }
+[data-testid="stSidebar"] [data-testid="stRadioOption"]:hover,
+[data-testid="stSidebar"] [role="radiogroup"] > label:hover { background:rgba(148,163,184,.07); }
+[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"],
+[data-testid="stSidebar"] [role="radiogroup"] > label:has(input:checked) {
+    background:linear-gradient(90deg,rgba(34,211,238,.14),rgba(59,130,246,.04)); border-color:rgba(34,211,238,.35);
+    box-shadow:inset 3px 0 0 var(--accent);
 }
-.kpi-label  { font-size:0.78rem; color:#94a3b8; font-weight:600; text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; }
-.kpi-value  { font-size:2rem; font-weight:800; color:#f1f5f9; line-height:1.1; }
-.kpi-sub    { font-size:0.78rem; color:#94a3b8; margin-top:6px; }
-.kpi-card   { border: 1px solid #334155; border-left: 5px solid #2563eb; }
-.kpi-red    { border-left-color:#ef4444; }
-.kpi-green  { border-left-color:#22c55e; }
-.kpi-amber  { border-left-color:#f59e0b; }
-.kpi-purple { border-left-color:#a855f7; }
-.sec-title {
-    font-size:1.1rem; font-weight:700; color:#e2e8f0;
-    border-left:4px solid #2563eb; padding-left:10px; margin:18px 0 10px;
+[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] p,
+[data-testid="stSidebar"] [role="radiogroup"] > label:has(input:checked) p { color:#f8fafc; }
+[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] [data-testid="stIconMaterial"] { color:var(--accent); }
+/* Radios horizontales del área principal: píldoras */
+[data-testid="stMain"] [role="radiogroup"][aria-orientation="horizontal"] [data-testid="stRadioOption"] {
+    background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:5px 14px; margin-right:6px; }
+[data-testid="stMain"] [role="radiogroup"][aria-orientation="horizontal"] [data-testid="stRadioOption"][data-selected="true"] {
+    border-color:rgba(34,211,238,.55); background:rgba(34,211,238,.10); }
+/* Etiquetas de selección múltiple */
+span[data-tag], [data-baseweb="tag"] { background:rgba(34,211,238,.12) !important; border:1px solid rgba(34,211,238,.40) !important; color:#a5f3fc !important; }
+span[data-tag] * { color:#a5f3fc !important; }
+.sidebar-filter-header { font-family:var(--mono); font-size:.62rem; font-weight:600; text-transform:uppercase; letter-spacing:.18em;
+    color:var(--dim); margin:4px 0 10px; padding:6px 0; border-bottom:1px solid var(--line); }
+/* ── Componentes de Streamlit ──────────────────────────────────────────── */
+[data-baseweb="popover"] ul, [data-baseweb="menu"] { background:var(--surface-2) !important; }
+[data-baseweb="popover"] li { color:var(--text) !important; }
+[data-baseweb="popover"] li:hover, [data-baseweb="popover"] li[aria-selected="true"] { background:rgba(34,211,238,.10) !important; }
+[data-testid="stCaptionContainer"], .stCaption { color:var(--dim); font-size:.76rem; }
+[data-testid="stMetric"] { background:linear-gradient(180deg,rgba(15,23,41,.85),rgba(11,18,32,.85)); border:1px solid var(--line);
+    border-radius:14px; padding:14px 16px; }
+[data-testid="stMetricValue"] { color:#f8fafc; font-family:var(--mono) !important; font-weight:600; font-size:1.55rem !important; }
+[data-testid="stMain"] h1, [data-testid="stMain"] h2, [data-testid="stMain"] h3 { letter-spacing:-.015em; color:#f1f5f9; }
+[data-testid="stMain"] h2 { font-size:1.15rem !important; font-weight:700; padding-top:1.4rem; }
+[data-testid="stMain"] h3 { font-size:1rem !important; font-weight:700; }
+[data-testid="stMetricValue"] * { font-family:var(--mono) !important; }
+[data-testid="stMetricLabel"] p { color:var(--muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; font-weight:600; }
+[data-testid="stExpander"] details { border:1px solid var(--line); background:rgba(11,18,32,.7); border-radius:12px; }
+[data-testid="stExpander"] summary p { font-weight:600; color:#cbd5e1; }
+[data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+[data-testid="stPlotlyChart"], [data-testid="stIFrame"] {
+    background:linear-gradient(180deg,rgba(15,23,41,.6),rgba(11,18,32,.6)); border:1px solid var(--line); border-radius:16px; padding:6px;
 }
-.price-badge {
-    background:#292524; border:1px solid #f59e0b; border-radius:8px;
-    padding:8px 14px; display:inline-block; font-size:0.85rem; color:#fbbf24; font-weight:600;
-}
-.truck-img-box {
-    width:100%; height:280px; border-radius:12px; background:#1e293b;
-    display:flex; align-items:center; justify-content:center; overflow:hidden;
-}
-.truck-img-box img {
-    max-width:100%; max-height:100%; width:100%; height:100%;
-    object-fit:contain; object-position:center; padding:12px;
-}
-.rank-row    { display:flex; align-items:center; padding:8px 0; border-bottom:1px solid #334155; }
-.rank-num    { width:28px; font-weight:700; font-size:.9rem; color:#94a3b8; }
-.rank-dom    { flex:1; font-size:.88rem; color:#e2e8f0; font-weight:600; }
-.rank-val    { font-size:.88rem; font-weight:700; }
-.rank-bar-bg { width:80px; height:6px; background:#334155; border-radius:3px; margin:0 10px; overflow:hidden; }
-.rank-bar    { height:6px; border-radius:3px; }
-.alert-box   { background:#450a0a; border:1px solid #ef4444; border-radius:10px; padding:14px 18px; margin:10px 0; }
-.alert-ok    { background:#052e16; border:1px solid #22c55e; border-radius:10px; padding:14px 18px; margin:10px 0; }
-.highlight-max { background:#450a0a; border:1px solid #ef4444; border-radius:10px; padding:14px 18px; margin:6px 0; }
-.highlight-min { background:#052e16; border:1px solid #22c55e; border-radius:10px; padding:14px 18px; margin:6px 0; }
-.training-badge {
-    background:#1e1b4b; border:1px solid #6366f1; border-radius:8px;
-    padding:6px 12px; display:inline-block; font-size:0.8rem; color:#a5b4fc; font-weight:600;
-    margin-bottom: 12px;
-}
-.sidebar-filter-header {
-    font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.5px;
-    color:#94a3b8; margin-bottom:10px; padding:6px 0; border-bottom:1px solid #334155;
-}
-[data-testid="stSidebar"] [data-testid="stDateInput"] label,
-[data-testid="stSidebar"] [data-testid="stMultiSelect"] label {
-    font-size:.78rem !important; color:#94a3b8 !important; font-weight:600 !important;
-}
-.ier-info-box {
-    background:#0f2744; border:1px solid #2563eb; border-radius:10px;
-    padding:14px 18px; margin:10px 0; font-size:.85rem; color:#93c5fd; line-height:1.6;
-}
-.ier-method-box {
-    background:#0d1f0d; border:1px solid #16a34a; border-radius:10px;
-    padding:14px 18px; margin:10px 0; font-size:.82rem; color:#86efac; line-height:1.7;
-}
-.ier-gauge-wrap {
-    background:#1e293b; border-radius:14px; padding:18px 22px;
-    border-left:5px solid #6366f1; margin-bottom:12px; text-align:center;
-}
-.ier-score-big { font-size:2.4rem; font-weight:900; line-height:1; }
-.ier-clasif    { font-size:.85rem; font-weight:700; margin-top:4px; }
-.ier-comp-row  {
-    display:flex; align-items:center; justify-content:space-between;
-    background:#0f172a; border-radius:8px; padding:8px 14px; margin:4px 0;
-    font-size:.82rem;
-}
-.ier-comp-label { color:#94a3b8; flex:1; }
-.ier-comp-val   { font-weight:700; color:#e2e8f0; }
-.ier-comp-bar-bg { width:90px; height:6px; background:#334155; border-radius:3px; margin:0 10px; overflow:hidden; }
-.ier-comp-bar    { height:6px; border-radius:3px; }
-.vel-badge {
-    background:#2d1b00; border:1px solid #f97316; border-radius:6px;
-    padding:3px 10px; display:inline-block; font-size:.78rem; color:#fb923c; font-weight:700;
-}
-.zscore-badge {
-    background:#1e1b4b; border:1px solid #818cf8; border-radius:5px;
-    padding:2px 8px; display:inline-block; font-size:.72rem; color:#a5b4fc; font-weight:600;
-}
+.stTabs [data-baseweb="tab-list"] { gap:4px; border-bottom:1px solid var(--line); }
+.stTabs [data-baseweb="tab"] { border-radius:10px 10px 0 0; padding:8px 14px; }
+.stTabs [aria-selected="true"] { background:rgba(34,211,238,.08); }
+.stButton > button, .stDownloadButton > button { border-radius:10px; border:1px solid var(--line-2); background:var(--surface-2); font-weight:600; }
+.stButton > button:hover, .stDownloadButton > button:hover { border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 3px var(--glow); }
+hr, [data-testid="stDivider"] { border-color:var(--line) !important; }
+[data-testid="stAlert"] { border-radius:12px; border:1px solid var(--line); }
+/* ── Encabezado de página ──────────────────────────────────────────────── */
+.hero { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:18px; padding:22px 26px; margin:0 0 18px;
+    background:linear-gradient(135deg,rgba(15,23,41,.92),rgba(11,18,32,.92)); }
+.hero::before { content:""; position:absolute; inset:0 0 auto 0; height:2px;
+    background:linear-gradient(90deg,transparent,var(--accent),var(--accent-2),transparent); background-size:200% 100%; animation:scan 6s linear infinite; }
+.hero::after { content:""; position:absolute; right:-80px; top:-80px; width:260px; height:260px; border-radius:50%;
+    background:radial-gradient(circle,rgba(34,211,238,.16),transparent 65%); }
+.hero-kicker { font-family:var(--mono); font-size:.68rem; color:var(--accent); letter-spacing:.2em; text-transform:uppercase; display:flex; align-items:center; gap:8px; }
+.hero-title { font-size:1.75rem; font-weight:800; color:#f8fafc; letter-spacing:-.02em; margin-top:6px; line-height:1.15; }
+.hero-sub { font-size:.88rem; color:var(--muted); margin-top:6px; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.chip { font-family:var(--mono); font-size:.68rem; color:#cbd5e1; padding:4px 10px; border-radius:999px; border:1px solid var(--line-2); background:rgba(148,163,184,.06); }
+.live-dot { width:7px; height:7px; border-radius:50%; background:var(--good); box-shadow:0 0 0 0 rgba(10,172,35,.6); animation:pulse 2s infinite; display:inline-block; }
+@keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(10,172,35,.55)} 70%{box-shadow:0 0 0 8px rgba(10,172,35,0)} 100%{box-shadow:0 0 0 0 rgba(10,172,35,0)} }
+@keyframes scan { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+/* ── Títulos de sección ────────────────────────────────────────────────── */
+.sec-title { display:flex; align-items:center; gap:10px; font-size:1.02rem; font-weight:700; color:#f1f5f9; letter-spacing:-.01em; margin:26px 0 12px; }
+.sec-title::before { content:""; width:8px; height:8px; border-radius:2px; background:var(--accent); box-shadow:0 0 10px var(--accent); flex:none; }
+.sec-title::after { content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--line-2),transparent); }
+/* ── Tarjetas KPI ──────────────────────────────────────────────────────── */
+.kpi-card { --kc:var(--accent); position:relative; overflow:hidden; text-align:left;
+    background:linear-gradient(180deg,rgba(15,23,41,.92),rgba(11,18,32,.92)); border:1px solid var(--line); border-radius:16px;
+    padding:18px 20px; margin-bottom:14px; transition:border-color .2s, transform .2s, box-shadow .2s; }
+.kpi-card::before { content:""; position:absolute; inset:0 0 auto 0; height:2px; background:linear-gradient(90deg,var(--kc),transparent 80%); }
+.kpi-card:hover { border-color:var(--line-2); transform:translateY(-1px); box-shadow:0 10px 30px rgba(0,0,0,.35), 0 0 0 1px rgba(34,211,238,.06); }
+.kpi-label  { font-size:.68rem; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.12em; margin-bottom:8px; }
+.kpi-value  { font-family:var(--mono); font-size:1.9rem; font-weight:600; color:#f8fafc; line-height:1.1; letter-spacing:-.02em; }
+.kpi-sub    { font-size:.74rem; color:var(--dim); margin-top:8px; }
+.kpi-red    { --kc:var(--crit); } .kpi-green { --kc:var(--good); } .kpi-amber { --kc:var(--warn); } .kpi-purple { --kc:var(--accent-2); }
+/* ── Rankings, alertas y destacados ────────────────────────────────────── */
+.rank-row    { display:flex; align-items:center; padding:9px 4px; border-bottom:1px solid var(--line); }
+.rank-num    { width:30px; font-family:var(--mono); font-weight:600; font-size:.8rem; color:var(--dim); }
+.rank-dom    { flex:1; font-family:var(--mono); font-size:.86rem; color:var(--text); font-weight:600; }
+.rank-val    { font-family:var(--mono); font-size:.86rem; font-weight:600; }
+.rank-bar-bg { width:90px; height:4px; background:rgba(148,163,184,.12); border-radius:4px; margin:0 12px; overflow:hidden; }
+.rank-bar    { height:4px; border-radius:4px; }
+.alert-box, .alert-ok, .highlight-max, .highlight-min { border-radius:14px; padding:14px 18px; margin:8px 0; color:var(--text);
+    background:linear-gradient(180deg,rgba(15,23,41,.92),rgba(11,18,32,.92)); border:1px solid var(--line); }
+.alert-box, .highlight-max { box-shadow:inset 3px 0 0 var(--crit); }
+.alert-ok, .highlight-min  { box-shadow:inset 3px 0 0 var(--good); }
+.training-badge, .price-badge { font-family:var(--mono); background:rgba(59,130,246,.08); border:1px solid rgba(59,130,246,.35); border-radius:999px;
+    padding:5px 12px; display:inline-block; font-size:.72rem; color:#93c5fd; font-weight:600; margin-bottom:12px; }
+.truck-img-box { width:100%; height:280px; border-radius:16px; border:1px solid var(--line);
+    background:radial-gradient(circle at 50% 60%,rgba(34,211,238,.08),transparent 70%),var(--surface); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.truck-img-box img { max-width:100%; max-height:100%; width:100%; height:100%; object-fit:contain; object-position:center; padding:12px; }
+.vel-badge, .zscore-badge { font-family:var(--mono); border-radius:999px; padding:2px 10px; display:inline-block; font-size:.72rem; font-weight:600;
+    background:rgba(241,138,89,.10); border:1px solid rgba(241,138,89,.4); color:#f6b08f; }
+/* ── IER ───────────────────────────────────────────────────────────────── */
+.ier-info-box, .ier-method-box { border-radius:14px; padding:16px 20px; margin:10px 0; font-size:.84rem; line-height:1.7; color:#c3cfe0;
+    background:linear-gradient(180deg,rgba(15,23,41,.85),rgba(11,18,32,.85)); border:1px solid var(--line); }
+.ier-info-box { box-shadow:inset 3px 0 0 var(--accent); }
+.ier-method-box { box-shadow:inset 3px 0 0 var(--accent-2); }
+.ier-info-box b, .ier-method-box b { color:#f1f5f9; }
+.ier-method-box table td { padding:5px 8px; border-bottom:1px solid var(--line); }
+.ier-gauge-wrap { background:radial-gradient(circle at 50% 0%,rgba(34,211,238,.10),transparent 70%),linear-gradient(180deg,rgba(15,23,41,.92),rgba(11,18,32,.92));
+    border:1px solid var(--line); border-radius:16px; padding:20px 22px; margin-bottom:12px; text-align:center; }
+.ier-score-big { font-family:var(--mono); font-size:2.8rem; font-weight:700; line-height:1; letter-spacing:-.03em; }
+.ier-clasif    { font-size:.82rem; font-weight:700; margin-top:6px; }
+.ier-comp-row  { display:flex; align-items:center; justify-content:space-between; background:rgba(11,18,32,.8); border:1px solid var(--line);
+    border-radius:10px; padding:8px 14px; margin:5px 0; font-size:.8rem; }
+.ier-comp-label { color:var(--muted); flex:1; }
+.ier-comp-val   { font-family:var(--mono); font-weight:600; color:var(--text); }
+.ier-comp-bar-bg { width:100px; height:4px; background:rgba(148,163,184,.12); border-radius:4px; margin:0 12px; overflow:hidden; }
+.ier-comp-bar    { height:4px; border-radius:4px; }
 </style>
 """
+st.markdown(DARK_CSS, unsafe_allow_html=True)
+# ── Gráficos: plantilla Plotly común (fondo transparente, grilla tenue, Inter) ──
+import plotly.io as pio
+COLOR_MODELO = {'S-Way': '#338ced', 'Scania': '#e76624', 'Stralis': '#00a888'}   # paleta validada (daltonismo)
+COLOR_ESTADO = {'bueno': '#0aac23', 'alerta': '#fbb315', 'serio': '#f18a59', 'critico': '#dc3c3d'}
+GRID = 'rgba(148,163,184,0.10)'
+pio.templates['diemar'] = go.layout.Template(layout=go.Layout(
+    font=dict(family='Inter, system-ui, sans-serif', color='#cbd5e1', size=12),
+    paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)',
+    colorway=['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'],
+    xaxis=dict(gridcolor=GRID, zerolinecolor=GRID, linecolor='rgba(148,163,184,0.25)', tickfont=dict(color='#8b9ab3')),
+    yaxis=dict(gridcolor=GRID, zerolinecolor=GRID, linecolor='rgba(148,163,184,0.25)', tickfont=dict(color='#8b9ab3')),
+    hoverlabel=dict(bgcolor='#0f1729', bordercolor='rgba(34,211,238,0.5)', font=dict(family='Inter, sans-serif', color='#e2e8f0', size=12)),
+    legend=dict(bgcolor='rgba(0,0,0,0)', font=dict(color='#cbd5e1')),
+    title=dict(font=dict(color='#f1f5f9', size=15)),
+))
+pio.templates.default = 'plotly_dark+diemar'
+def page_header(titulo, subtitulo='', kicker='Expreso Diemar · Flota LAD', chips=()):
+    """Encabezado de cada pantalla: título grande, bajada y etiquetas."""
+    _chips = ''.join(f'<span class="chip">{c}</span>' for c in chips if c)
+    st.markdown(f"""<div class="hero">
+      <div class="hero-kicker"><span class="live-dot"></span>{kicker}</div>
+      <div class="hero-title">{titulo}</div>
+      {f'<div class="hero-sub">{subtitulo}</div>' if subtitulo else ''}
+      {f'<div class="chips">{_chips}</div>' if _chips else ''}
+    </div>""", unsafe_allow_html=True)
+@st.cache_data(show_spinner=False)
+def _logo_b64():
+    import base64, os
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'LOGO-BLANCO.png')
+    try:
+        with open(p, 'rb') as f:
+            return base64.b64encode(f.read()).decode()
+    except Exception:
+        return ''
+_lg = _logo_b64()
+_brand_logo = (f'<img src="data:image/png;base64,{_lg}" style="width:150px;display:block;opacity:.95;">' if _lg
+               else '<div class="brand-name">Expreso Diemar</div>')
+st.sidebar.markdown(f"""<div class="brand" style="flex-direction:column;align-items:flex-start;gap:8px;">{_brand_logo}
+  <div class="brand-sub">● Fleet Intelligence</div></div>
+  <div class="nav-label">Navegación</div>""", unsafe_allow_html=True)
+_NAV_ICONOS = {"Dashboard Principal": ":material/space_dashboard: Dashboard",
+               "Modelo Predictivo": ":material/insights: Modelo predictivo",
+               "Análisis por Patente": ":material/local_shipping: Análisis por patente",
+               "Datos Operativos": ":material/inventory_2: Datos operativos",
+               "🗺️ Mapa Excesos": ":material/map: Mapa de excesos",
+               "🔧 Diagnóstico": ":material/monitor_heart: Diagnóstico"}
 pg = st.sidebar.radio(
     "Navegacion",
-    ["Dashboard Principal", "Modelo Predictivo", "Análisis por Patente", "Datos Operativos", "🗺️ Mapa Excesos", "🔧 Diagnóstico"],
+    list(_NAV_ICONOS),
     index=0,
+    format_func=lambda k: _NAV_ICONOS[k],
     label_visibility="collapsed"
 )
-st.sidebar.markdown("---")
-st.sidebar.image(LOGO_URL, width=160)
+st.sidebar.markdown('<div class="nav-label" style="margin-top:14px;">Fuente de litros</div>', unsafe_allow_html=True)
 usar_litros_estaciones = st.sidebar.toggle(
     '⛽ Litros desde estaciones',
     value=False,
@@ -1031,7 +1134,6 @@ if usar_litros_estaciones:
         df_viajes_raw   = _solo_con_lts(df_viajes_raw)
         df_manejo_raw   = _solo_con_lts(df_manejo_raw)
         df_arreglos_raw = _solo_con_lts(df_arreglos_raw)
-st.markdown(DARK_CSS, unsafe_allow_html=True)
 if not df_manejo_raw.empty:
     MODELO_HOJA.update(df_manejo_raw.dropna(subset=['MODELO']).drop_duplicates('DOMINIO', keep='last')
                                      .set_index('DOMINIO')['MODELO'].to_dict())
@@ -1164,13 +1266,8 @@ vel_max_global = (df_vel_filtrado['VELOCIDAD'].max() if not df_vel_filtrado.empt
 #  PESTAÑA 1 — DASHBOARD PRINCIPAL
 # ═══════════════════════════════════════════════════════════════════════════════
 if pg == "Dashboard Principal":
-    col_logo, col_title = st.columns([1,5])
-    with col_logo: st.image(LOGO_URL, width=130)
-    with col_title:
-        st.markdown(f"""<div style='padding:8px 0;'>
-        <div style='font-size:1.6rem;font-weight:800;color:#f1f5f9;'>Expreso Diemar &mdash; Dashboard LAD {anio_sel}</div>
-        <div style='font-size:.9rem;color:#94a3b8;margin-top:4px;'>Telemetría flota LAD &middot; Litros: {'estaciones' if usar_litros_estaciones else 'telemetría'} &middot; Año {anio_sel} &middot; Actualización automática</div>
-        </div>""", unsafe_allow_html=True)
+    page_header("Panel de flota", "Consumo, eficiencia y conducción de la flota LAD en tiempo casi real.",
+                chips=(f"AÑO {anio_sel}", f"LITROS · {'ESTACIONES' if usar_litros_estaciones else 'TELEMETRÍA'}", f"{df['DOMINIO'].nunique() if 'DOMINIO' in df.columns else 0} UNIDADES", "ACTUALIZACIÓN AUTOMÁTICA"))
     st.markdown(f'<div class="sec-title">Métricas Globales — {anio_sel}</div>', unsafe_allow_html=True)
     lts_total  = df['LITROS'].sum() if 'LITROS' in df.columns else 0
     kms_total  = df['KM'].sum()     if 'KM'     in df.columns else 0
@@ -1267,9 +1364,8 @@ if pg == "Dashboard Principal":
     # ── Gráfico de evolución ──────────────────────────────────────────────
     series_plot = []
     if ver_flota and not serie_flota.empty:
-        series_plot.append(('Total flota', serie_flota, '#60a5fa', True))
-    PALETA_PAT = ['#f97316','#22c55e','#a78bfa','#ec4899','#facc15','#14b8a6',
-                  '#ef4444','#38bdf8','#84cc16','#fb7185','#c084fc','#2dd4bf']
+        series_plot.append(('Total flota', serie_flota, '#338ced', True))
+    PALETA_PAT = ['#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#eb6263']   # paleta validada (orden fijo)
     for i, _pat in enumerate(pats_l100_sel):
         _s = serie_l100(base_l100, [_pat])
         if not _s.empty:
@@ -1317,19 +1413,19 @@ if pg == "Dashboard Principal":
                 fillcolor=('rgba(96,165,250,0.18)' if _n_series == 1 else 'rgba(96,165,250,0.10)') if _fill else None,
                 hovertemplate=f'<b>{_n}</b><br>%{{x}}<br>L/100km: <b>%{{y:.2f}}</b><extra></extra>'))
         if not serie_kpi.empty and _n_series == 1:
-            fig_l100.add_hline(y=_prom_per, line_dash='dot', line_color='#f59e0b', line_width=1.5,
+            fig_l100.add_hline(y=_prom_per, line_dash='dot', line_color='#fbb315', line_width=1.5,
                                annotation_text=f'Promedio {_prom_per:.2f}', annotation_position='top left',
                                annotation_font_color='#fbbf24', annotation_font_size=10)
         fig_l100.update_layout(
-            paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(30,41,59,0.6)',
+            paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)',
             font=dict(color='#e2e8f0'),
-            legend=dict(bgcolor='rgba(15,23,42,0.8)', bordercolor='#334155', borderwidth=1,
+            legend=dict(bgcolor='rgba(0,0,0,0)', bordercolor='rgba(148,163,184,0.2)', borderwidth=1,
                         orientation='h', yanchor='bottom', y=1.02, xanchor='left', x=0),
             showlegend=_n_series > 1,
-            xaxis=dict(gridcolor='#334155', linecolor='#334155', tickfont=dict(color='#94a3b8', size=10),
+            xaxis=dict(gridcolor=GRID, linecolor='#334155', tickfont=dict(color='#94a3b8', size=10),
                        title=dict(text='Mes', font=dict(color='#94a3b8')), tickangle=-45,
                        categoryorder='array', categoryarray=_labels_orden),
-            yaxis=dict(gridcolor='#334155', linecolor='#334155', tickfont=dict(color='#94a3b8', size=11),
+            yaxis=dict(gridcolor=GRID, linecolor='#334155', tickfont=dict(color='#94a3b8', size=11),
                        title=dict(text='L/100 km', font=dict(color='#94a3b8')),
                        range=[max(0, _y_min - _pad), _y_max + _pad]),
             height=430, margin=dict(l=20, r=25, t=50, b=70), hovermode='x unified')
@@ -1410,8 +1506,8 @@ if pg == "Dashboard Principal":
         fig_lk.add_trace(go.Scatter(
             x=_lbl, y=_lts, name='Litros', mode='lines+markers+text',
             text=_txt_clave(_lts), textposition=_tp, textfont=dict(color='#fcd34d', size=10),
-            line=dict(color='#f59e0b', width=3, shape='spline'),
-            marker=dict(size=7, color='#f59e0b', line=dict(color='#0f172a', width=1.5)),
+            line=dict(color='#fbb315', width=3, shape='spline'),
+            marker=dict(size=7, color='#fbb315', line=dict(color='#0f172a', width=1.5)),
             fill='tozeroy', fillcolor='rgba(245,158,11,0.15)',
             hovertemplate='%{x}<br>Litros: <b>%{y:,.0f}</b><extra></extra>'))
         fig_lk.add_trace(go.Scatter(
@@ -1423,15 +1519,15 @@ if pg == "Dashboard Principal":
         _pad_l = max((_lts.max()-_lts.min())*0.30, _lts.max()*0.05)
         _pad_k = max((_kms.max()-_kms.min())*0.30, _kms.max()*0.05)
         fig_lk.update_layout(
-            paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(30,41,59,0.6)',
+            paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)',
             font=dict(color='#e2e8f0'),
-            legend=dict(bgcolor='rgba(15,23,42,0.8)', bordercolor='#334155', borderwidth=1,
+            legend=dict(bgcolor='rgba(0,0,0,0)', bordercolor='rgba(148,163,184,0.2)', borderwidth=1,
                         orientation='h', yanchor='bottom', y=1.02, xanchor='left', x=0),
-            xaxis=dict(gridcolor='#334155', linecolor='#334155', tickfont=dict(color='#94a3b8', size=10),
+            xaxis=dict(gridcolor=GRID, linecolor='#334155', tickfont=dict(color='#94a3b8', size=10),
                        title=dict(text='Mes', font=dict(color='#94a3b8')), tickangle=-45,
                        categoryorder='array', categoryarray=_lbl),
-            yaxis=dict(gridcolor='#334155', linecolor='#334155', tickfont=dict(color='#fbbf24', size=11),
-                       title=dict(text='Litros', font=dict(color='#f59e0b')),
+            yaxis=dict(gridcolor=GRID, linecolor='#334155', tickfont=dict(color='#fbbf24', size=11),
+                       title=dict(text='Litros', font=dict(color='#fbb315')),
                        range=[max(0, _lts.min()-_pad_l), _lts.max()+_pad_l]),
             yaxis2=dict(overlaying='y', side='right', showgrid=False, linecolor='#334155',
                         tickfont=dict(color='#7dd3fc', size=11),
@@ -1450,14 +1546,14 @@ if pg == "Dashboard Principal":
             _y_fit = _slope*_x_fit + _intercept
             fig_disp.add_trace(go.Scatter(
                 x=_x_fit, y=_y_fit, mode='lines', name='Tendencia',
-                line=dict(color='#f59e0b', width=2, dash='dash'),
+                line=dict(color='#fbb315', width=2, dash='dash'),
                 hovertemplate='Tendencia<extra></extra>'))
         fig_disp.add_trace(go.Scatter(
             x=_kms, y=_lts, mode='markers+text', name='Meses',
             text=[l if (i in (0, _n_m-1)) else '' for i, l in enumerate(_lbl)],
             textposition='top center', textfont=dict(color='#94a3b8', size=9),
             marker=dict(size=12, color=list(range(_n_m)),
-                        colorscale=[[0,'#1e3a8a'],[0.5,'#3b82f6'],[1,'#7dd3fc']],
+                        colorscale=[[0,'#1e3a8a'],[0.5,'#338ced'],[1,'#7dd3fc']],
                         line=dict(color='#0f172a', width=1.5),
                         colorbar=dict(title=dict(text='Mes', font=dict(color='#94a3b8', size=10)),
                                       tickvals=[0, _n_m-1], ticktext=[_lbl[0], _lbl[-1]],
@@ -1466,11 +1562,11 @@ if pg == "Dashboard Principal":
             hovertemplate='<b>%{customdata[0]}</b><br>KM: %{x:,.0f}<br>Litros: %{y:,.0f}'
                           '<br>L/100km: %{customdata[1]:.2f}<extra></extra>'))
         fig_disp.update_layout(
-            paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(30,41,59,0.6)',
+            paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)',
             font=dict(color='#e2e8f0'), showlegend=False,
-            xaxis=dict(gridcolor='#334155', linecolor='#334155', tickfont=dict(color='#94a3b8', size=10),
+            xaxis=dict(gridcolor=GRID, linecolor='#334155', tickfont=dict(color='#94a3b8', size=10),
                        title=dict(text='Kilómetros del mes', font=dict(color='#94a3b8'))),
-            yaxis=dict(gridcolor='#334155', linecolor='#334155', tickfont=dict(color='#94a3b8', size=10),
+            yaxis=dict(gridcolor=GRID, linecolor='#334155', tickfont=dict(color='#94a3b8', size=10),
                        title=dict(text='Litros del mes', font=dict(color='#94a3b8'))),
             height=430, margin=dict(l=20, r=25, t=40, b=60))
         st.plotly_chart(fig_disp, use_container_width=True)
@@ -1507,22 +1603,31 @@ if pg == "Dashboard Principal":
         if sub.empty: return {'l100':0,'lts':0,'kms':0,'n':0}
         lts=sub['LITROS'].sum(); kms=sub['KM'].sum()
         return {'l100':round(lts/kms*100,2) if kms>0 else 0,'lts':lts,'kms':kms,'n':sub['DOMINIO'].nunique()}
-    todas_patentes   = df['DOMINIO'].dropna().unique().tolist() if 'DOMINIO' in df.columns else []
-    stralis_patentes = [p for p in todas_patentes if p not in SWAY_PATENTES and p not in SCANIA_PATENTES]
-    s_sway=stats_modelo(SWAY_PATENTES); s_scania=stats_modelo(SCANIA_PATENTES); s_stralis=stats_modelo(stralis_patentes)
+    todas_patentes = df['DOMINIO'].dropna().unique().tolist() if 'DOMINIO' in df.columns else []
+    _pats_mod = {m: sorted(p for p in todas_patentes if asignar_modelo(p) == m) for m in COLOR_MODELO}
+    _l100_flota = (df['LITROS'].sum() / df['KM'].sum() * 100) if 'KM' in df.columns and df['KM'].sum() > 0 else 0
     tc1,tc2,tc3 = st.columns(3)
-    for col_t,modelo,img_url,s,pats_label in [
-        (tc1,'S-Way',IVECO_URL,s_sway,'AH522SI · AH862UB · AH938VO · AH842GQ'),
-        (tc2,'Scania',SCANIA_URL,s_scania,'AD247MQ · AE423IW'),
-        (tc3,'Stralis',STRALIS_URL,s_stralis,'Resto de la flota')]:
+    for col_t,modelo,img_url in [(tc1,'S-Way',IVECO_URL),(tc2,'Scania',SCANIA_URL),(tc3,'Stralis',STRALIS_URL)]:
+        s = stats_modelo(_pats_mod[modelo]); _c = COLOR_MODELO[modelo]
+        _dv = (s['l100'] / _l100_flota - 1) * 100 if s['l100'] > 0 and _l100_flota > 0 else None
+        _dv_txt = (f'<span style="color:{"#dc3c3d" if _dv > 0 else "#0aac23"};">{_dv:+.1f}% vs flota</span>' if _dv is not None else '')
+        _pats_txt = ' · '.join(_pats_mod[modelo]) if len(_pats_mod[modelo]) <= 6 else f"{len(_pats_mod[modelo])} patentes"
         with col_t:
-            st.markdown(f'<div class="truck-img-box"><img src="{img_url}" alt="{modelo}" /></div>', unsafe_allow_html=True)
-            st.markdown('<br>', unsafe_allow_html=True)
-            sc1,sc2,sc3=st.columns(3)
-            sc1.metric(f'{modelo} — L/100km',f"{s['l100']:.1f}" if s['l100']>0 else '—')
-            sc2.metric('Unidades',f"{s['n']}")
-            sc3.metric(f'Litros {anio_sel}',f"{s['lts']:,.0f}" if s['lts']>0 else '—')
-            st.caption(f"Patentes: {pats_label} | {s['kms']:,.0f} km")
+            st.markdown(f"""<div class="kpi-card" style="--kc:{_c};padding:0;">
+              <div class="truck-img-box" style="border:none;border-radius:16px 16px 0 0;height:220px;"><img src="{img_url}" alt="{modelo}" /></div>
+              <div style="padding:16px 20px 18px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.05rem;color:#f8fafc;">
+                    <span style="width:10px;height:10px;border-radius:3px;background:{_c};display:inline-block;"></span>{modelo}</div>
+                  <div style="font-family:var(--mono);font-size:.72rem;">{_dv_txt}</div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;">
+                  <div><div class="kpi-label">L/100km</div><div class="kpi-value" style="font-size:1.45rem;">{f"{s['l100']:.1f}" if s['l100']>0 else '—'}</div></div>
+                  <div><div class="kpi-label">Unidades</div><div class="kpi-value" style="font-size:1.45rem;">{s['n']}</div></div>
+                  <div><div class="kpi-label">Litros</div><div class="kpi-value" style="font-size:1.45rem;">{f"{s['lts']/1000:,.0f}k" if s['lts']>0 else '—'}</div></div>
+                </div>
+                <div class="kpi-sub" style="margin-top:12px;">{_pats_txt} · {s['kms']:,.0f} km</div>
+              </div></div>""", unsafe_allow_html=True)
     st.divider()
     st.markdown(f'<div class="sec-title">Ranking de Eficiencia — {anio_sel}</div>', unsafe_allow_html=True)
     rcol1,rcol2 = st.columns(2)
@@ -1531,7 +1636,7 @@ if pg == "Dashboard Principal":
             st.markdown(f'**{titulo}**')
             if df_rank.empty: st.info('Sin datos.'); return
             vmin,vmax=df_rank['L100KM'].min(),df_rank['L100KM'].max()
-            rh='<div style="background:#1e293b;border-radius:12px;padding:16px;">'
+            rh='<div style="background:linear-gradient(180deg,rgba(15,23,41,.92),rgba(11,18,32,.92));border:1px solid rgba(148,163,184,.14);border-radius:16px;padding:16px;">'
             rh+='<div style="font-size:.72rem;display:flex;justify-content:space-between;color:#94a3b8;margin-bottom:6px;"><span>Unidad</span><span>L/100km</span></div>'
             for i,(_,r) in enumerate(df_rank.iterrows(),1):
                 v=r['L100KM']; pct=int((v-vmin)/(vmax-vmin)*100) if vmax!=vmin else 50; cb=color_fn(i)
@@ -1543,9 +1648,9 @@ if pg == "Dashboard Principal":
     if 'DOMINIO' in df.columns and 'L100KM' in df.columns:
         base=df[df['L100KM']>0].groupby('DOMINIO')['L100KM'].mean().round(2).reset_index()
         render_ranking(rcol1,'TOP 10 más eficientes (menor L/100km)',base.sort_values('L100KM').head(10),
-                       lambda i:'#22c55e' if i<=3 else ('#f59e0b' if i<=6 else '#ef4444'))
+                       lambda i:'#0aac23' if i<=3 else ('#fbb315' if i<=6 else '#dc3c3d'))
         render_ranking(rcol2,'TOP 10 menos eficientes (mayor L/100km)',base.sort_values('L100KM',ascending=False).head(10),
-                       lambda i:'#ef4444' if i<=3 else ('#f59e0b' if i<=6 else '#22c55e'))
+                       lambda i:'#dc3c3d' if i<=3 else ('#fbb315' if i<=6 else '#0aac23'))
     st.divider()
     st.markdown(f'<div class="sec-title">📊 Índice de Eficiencia Relativa (IER v9) — {anio_sel}</div>', unsafe_allow_html=True)
     _pond_txt = ' &nbsp;·&nbsp; '.join(f"<b>{w*100:.0f}%</b> {IER_NOMBRES[k]}" for k, w in IER_PESOS.items())
@@ -1587,16 +1692,16 @@ if pg == "Dashboard Principal":
     if not df_ier.empty:
         cats=df_ier['CLASIFICACION'].value_counts()
         ic1,ic2,ic3,ic4=st.columns(4)
-        ic1.metric('🟢 Eficiente',int(cats.get('🟢 Eficiente',0)),'IER ≥ 105')
-        ic2.metric('🟡 Normal',int(cats.get('🟡 Normal',0)),'IER 95–105')
-        ic3.metric('🟠 Atención',int(cats.get('🟠 Atención',0)),'IER 85–95')
-        ic4.metric('🔴 Crítico',int(cats.get('🔴 Crítico',0)),'IER < 85')
+        ic1.metric('🟢 Eficiente',int(cats.get('🟢 Eficiente',0)),'IER ≥ 105',delta_color='off')
+        ic2.metric('🟡 Normal',int(cats.get('🟡 Normal',0)),'IER 95–105',delta_color='off')
+        ic3.metric('🟠 Atención',int(cats.get('🟠 Atención',0)),'IER 85–95',delta_color='off')
+        ic4.metric('🔴 Crítico',int(cats.get('🔴 Crítico',0)),'IER < 85',delta_color='off')
         st.markdown('<br>', unsafe_allow_html=True)
         def ier_bar_color(v):
-            if v>=105: return '#22c55e'
-            elif v>=95: return '#f59e0b'
-            elif v>=85: return '#f97316'
-            else: return '#ef4444'
+            if v>=105: return '#0aac23'
+            elif v>=95: return '#fbb315'
+            elif v>=85: return '#f18a59'
+            else: return '#dc3c3d'
         orden_ier = st.radio(
             'Orden del ranking IER',
             options=['🏆 Flota completa (mayor → menor)', '🚛 Agrupado por modelo'],
@@ -1607,7 +1712,7 @@ if pg == "Dashboard Principal":
         else:
             df_ier_sorted = df_ier.sort_values(['MODELO','IER'],ascending=[True,False])
         fig_ier=go.Figure()
-        MODELO_COLOR={'S-Way':'#60a5fa','Scania':'#f97316','Stralis':'#a78bfa'}
+        MODELO_COLOR=COLOR_MODELO
         for modelo in MODELO_COLOR:
             subset=df_ier_sorted[df_ier_sorted['MODELO']==modelo]
             if subset.empty: continue
@@ -1635,11 +1740,11 @@ if pg == "Dashboard Principal":
                 text=[f"{v:.1f}" for v in subset['IER']],textposition='outside',textfont=dict(color='#e2e8f0',size=10),
                 hovertemplate='%{customdata}<extra></extra>',customdata=hover))
         ier_min=max(50,df_ier_sorted['IER'].min()-10); ier_max=min(175,df_ier_sorted['IER'].max()+25)
-        fig_ier.add_vline(x=100,line_dash='solid',line_color='#f59e0b',line_width=2.5,
+        fig_ier.add_vline(x=100,line_dash='solid',line_color='#fbb315',line_width=2.5,
                           annotation_text='Base 100',annotation_position='top',annotation_font_color='#fbbf24',annotation_font_size=11)
-        fig_ier.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(30,41,59,0.6)',font=dict(color='#e2e8f0'),barmode='overlay',
-            xaxis=dict(gridcolor='#334155',tickfont=dict(color='#94a3b8'),title=dict(text='IER  (100 = promedio de su modelo)',font=dict(color='#94a3b8')),range=[ier_min,ier_max]),
-            yaxis=dict(gridcolor='#334155',tickfont=dict(color='#94a3b8',size=10),categoryorder='array',categoryarray=df_ier_sorted['DOMINIO'].tolist()),
+        fig_ier.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(color='#e2e8f0'),barmode='overlay',
+            xaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8'),title=dict(text='IER  (100 = promedio de su modelo)',font=dict(color='#94a3b8')),range=[ier_min,ier_max]),
+            yaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8',size=10),categoryorder='array',categoryarray=df_ier_sorted['DOMINIO'].tolist()),
             height=max(380,len(df_ier_sorted)*44),margin=dict(l=10,r=130,t=60,b=30),showlegend=False)
         st.plotly_chart(fig_ier, use_container_width=True)
         st.caption('Verde = mejor que su modelo · Rojo = peor · Línea amarilla = base 100 · Hover para detalle completo')
@@ -1700,8 +1805,8 @@ if pg == "Dashboard Principal":
                     x=0.5,
                     y=0.9
                 ),
-                paper_bgcolor='#0f172a',
-                plot_bgcolor='#0f172a',
+                paper_bgcolor='#0b1220',
+                plot_bgcolor='#0b1220',
                 xaxis=dict(showgrid=False, zeroline=False, showticklabels=False), # Ocultamos eje X
                 yaxis=dict(showgrid=False, tickfont=dict(size=18, weight="bold", color='#e2e8f0')),
                 margin=dict(l=20, r=20, t=70, b=20),
@@ -1734,12 +1839,12 @@ if pg == "Dashboard Principal":
         ).reset_index().sort_values('SEVERIDAD',ascending=False))
         vel_rank['MODELO']=vel_rank['DOMINIO'].apply(asignar_modelo)
         fig_vel=go.Figure([go.Bar(x=vel_rank['DOMINIO'],y=vel_rank['SEVERIDAD'].round(0),
-            marker_color=['#ef4444' if v==vel_rank['SEVERIDAD'].max() else '#f97316' for v in vel_rank['SEVERIDAD']],
+            marker_color=['#dc3c3d' if v==vel_rank['SEVERIDAD'].max() else '#f18a59' for v in vel_rank['SEVERIDAD']],
             text=vel_rank['SEVERIDAD'].round(0).astype(int),textposition='outside',textfont=dict(color='#e2e8f0',size=10),
             hovertemplate='<b>%{x}</b><br>Severidad total: +%{y:.0f} km/h acumulados sobre límite<extra></extra>')])
-        fig_vel.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(30,41,59,0.6)',font=dict(color='#e2e8f0'),
-            xaxis=dict(gridcolor='#334155',tickfont=dict(color='#94a3b8',size=10),tickangle=-45),
-            yaxis=dict(gridcolor='#334155',tickfont=dict(color='#94a3b8'),title=dict(text=f'km/h acumulados sobre {LIMITE_VELOCIDAD} km/h',font=dict(color='#94a3b8'))),
+        fig_vel.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(color='#e2e8f0'),
+            xaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8',size=10),tickangle=-45),
+            yaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8'),title=dict(text=f'km/h acumulados sobre {LIMITE_VELOCIDAD} km/h',font=dict(color='#94a3b8'))),
             height=380,margin=dict(l=10,r=10,t=20,b=80),showlegend=False)
         st.plotly_chart(fig_vel, use_container_width=True)
         with st.expander('Ver tabla de excesos por unidad'):
@@ -1759,7 +1864,7 @@ if pg == "Dashboard Principal":
         _sc = pd.concat([_sc_man.rename('SCORE'), _sc_l100.rename('L100KM')], axis=1).dropna().reset_index()
         if len(_sc)>=2:
             _sc['MODELO']=_sc['DOMINIO'].apply(asignar_modelo)
-            _MC={'S-Way':'#60a5fa','Scania':'#f97316','Stralis':'#a78bfa'}
+            _MC=COLOR_MODELO
             fig_sc=go.Figure()
             for _m,_c in _MC.items():
                 _sub=_sc[_sc['MODELO']==_m]
@@ -1773,11 +1878,11 @@ if pg == "Dashboard Principal":
                 _xs=np.linspace(_sc['SCORE'].min(),_sc['SCORE'].max(),50)
                 _corr=_sc['SCORE'].corr(_sc['L100KM'])
                 fig_sc.add_trace(go.Scatter(x=_xs,y=_z[0]*_xs+_z[1],mode='lines',name=f'Tendencia (r={_corr:.2f})',
-                    line=dict(color='#f59e0b',width=2,dash='dash'),hoverinfo='skip'))
-            fig_sc.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(30,41,59,0.6)',font=dict(color='#e2e8f0'),
-                legend=dict(bgcolor='rgba(15,23,42,0.8)',bordercolor='#334155',borderwidth=1,orientation='h',yanchor='bottom',y=1.02,xanchor='right',x=1),
-                xaxis=dict(gridcolor='#334155',tickfont=dict(color='#94a3b8'),title=dict(text='Score conducción (/10) — mayor = mejor →',font=dict(color='#94a3b8'))),
-                yaxis=dict(gridcolor='#334155',tickfont=dict(color='#94a3b8'),title=dict(text='L/100km — menor = más eficiente ↓',font=dict(color='#94a3b8'))),
+                    line=dict(color='#fbb315',width=2,dash='dash'),hoverinfo='skip'))
+            fig_sc.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(color='#e2e8f0'),
+                legend=dict(bgcolor='rgba(0,0,0,0)',bordercolor='rgba(148,163,184,0.2)',borderwidth=1,orientation='h',yanchor='bottom',y=1.02,xanchor='right',x=1),
+                xaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8'),title=dict(text='Score conducción (/10) — mayor = mejor →',font=dict(color='#94a3b8'))),
+                yaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8'),title=dict(text='L/100km — menor = más eficiente ↓',font=dict(color='#94a3b8'))),
                 height=460,margin=dict(l=10,r=10,t=50,b=50))
             st.plotly_chart(fig_sc, use_container_width=True)
             st.caption('Cada punto = una patente · Tendencia negativa esperada: mejor conducción → menor consumo')
@@ -1846,15 +1951,15 @@ if pg == "Dashboard Principal":
             kpi(a2,'kpi-amber','🔧 Patente que más gastó',f'{_gp.iloc[0]["DOMINIO"]}',f'${_gp.iloc[0]["GASTO"]:,.0f}')
             kpi(a3,'','📊 Promedio por patente',f'${_gp["GASTO"].mean():,.0f}',f'{len(_gp)} patentes')
             fig_arr=go.Figure([go.Bar(x=_gp['DOMINIO'],y=_gp['GASTO'],
-                marker_color=['#ef4444' if v==_gp['GASTO'].max() else '#f97316' for v in _gp['GASTO']],
+                marker_color=['#dc3c3d' if v==_gp['GASTO'].max() else '#f18a59' for v in _gp['GASTO']],
                 text=[f'${v:,.0f}' for v in _gp['GASTO']],textposition='outside',textfont=dict(color='#e2e8f0',size=10),
                 customdata=_gp['N'],
                 hovertemplate='<b>%{x}</b><br>Gasto: <b>$%{y:,.0f}</b><br>Arreglos: %{customdata}<extra></extra>')])
             _prom=_gp['GASTO'].mean()
-            fig_arr.add_hline(y=_prom,line_dash='dot',line_color='#f59e0b',line_width=2,annotation_text=f'Prom: ${_prom:,.0f}',annotation_position='top right',annotation_font_color='#fbbf24',annotation_font_size=11)
-            fig_arr.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(30,41,59,0.6)',font=dict(color='#e2e8f0'),
-                xaxis=dict(gridcolor='#334155',tickfont=dict(color='#94a3b8',size=10),tickangle=-45),
-                yaxis=dict(gridcolor='#334155',tickfont=dict(color='#94a3b8'),title=dict(text='Gasto en arreglos ($)',font=dict(color='#94a3b8'))),
+            fig_arr.add_hline(y=_prom,line_dash='dot',line_color='#fbb315',line_width=2,annotation_text=f'Prom: ${_prom:,.0f}',annotation_position='top right',annotation_font_color='#fbbf24',annotation_font_size=11)
+            fig_arr.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(color='#e2e8f0'),
+                xaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8',size=10),tickangle=-45),
+                yaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8'),title=dict(text='Gasto en arreglos ($)',font=dict(color='#94a3b8'))),
                 height=420,margin=dict(l=10,r=10,t=30,b=80),showlegend=False)
             st.plotly_chart(fig_arr, use_container_width=True)
             st.caption('🔴 Mayor gasto · 🟠 Resto · Línea amarilla = promedio flota · Fuente: Google Sheet de arreglos')
@@ -1876,13 +1981,8 @@ if pg == "Dashboard Principal":
 #  PESTAÑA 2 — MODELO PREDICTIVO
 # ═══════════════════════════════════════════════════════════════════════════════
 elif pg == "Modelo Predictivo":
-    col_logo2,col_title2=st.columns([1,5])
-    with col_logo2: st.image(LOGO_URL, width=130)
-    with col_title2:
-        st.markdown("""<div style='padding:8px 0;'>
-        <div style='font-size:1.6rem;font-weight:800;color:#f1f5f9;'>Modelo Predictivo &mdash; LAD</div>
-        <div style='font-size:.9rem;color:#94a3b8;margin-top:4px;'>Entrenado con todo el histórico &middot; Regresión polinomial</div>
-        </div>""", unsafe_allow_html=True)
+    page_header("Modelo predictivo", "Proyección del consumo de la flota entrenada con todo el histórico.",
+                kicker="Expreso Diemar · Predicción", chips=("REGRESIÓN POLINOMIAL", f"{n_meses_entrenamiento} MESES DE HISTORIA"))
     anos_en_hist=(sorted(df_full_clean['FECHA'].dt.year.unique().tolist()) if 'FECHA' in df_full_clean.columns else [])
     anos_str=" · ".join(str(a) for a in anos_en_hist)
     st.markdown(f'<div class="training-badge">🧠 Modelo entrenado con {n_meses_entrenamiento} meses históricos ({anos_str})</div>', unsafe_allow_html=True)
@@ -1932,14 +2032,14 @@ elif pg == "Modelo Predictivo":
             fig_g=go.Figure(go.Indicator(
                 mode='gauge+number+delta',value=_next_l100,
                 number={'suffix':' L/100km','font':{'color':'#f1f5f9','size':32}},
-                delta={'reference':_ult_real,'increasing':{'color':'#ef4444'},'decreasing':{'color':'#22c55e'},'suffix':' vs último mes'},
+                delta={'reference':_ult_real,'increasing':{'color':'#dc3c3d'},'decreasing':{'color':'#0aac23'},'suffix':' vs último mes'},
                 title={'text':f'Proyección {meses_fut[0]}','font':{'color':'#94a3b8','size':14}},
                 gauge={'axis':{'range':[_ax_min,_ax_max],'tickcolor':'#94a3b8','tickfont':{'color':'#94a3b8'}},
                        'bar':{'color':'#60a5fa'},'bgcolor':'rgba(30,41,59,0.6)','borderwidth':0,
                        'steps':[{'range':[_ax_min,_low1],'color':'rgba(34,197,94,0.18)'},
                                 {'range':[_low1,_high1],'color':'rgba(59,130,246,0.30)'},
                                 {'range':[_high1,_ax_max],'color':'rgba(239,68,68,0.18)'}],
-                       'threshold':{'line':{'color':'#f59e0b','width':3},'thickness':0.85,'value':_ult_real}}))
+                       'threshold':{'line':{'color':'#fbb315','width':3},'thickness':0.85,'value':_ult_real}}))
             fig_g.update_layout(paper_bgcolor='rgba(0,0,0,0)',font=dict(color='#e2e8f0'),height=300,margin=dict(l=20,r=20,t=50,b=10))
             st.plotly_chart(fig_g, use_container_width=True)
             st.caption(f'Banda azul = rango esperado ±1σ ({_low1:.2f}–{_high1:.2f}) · Línea amarilla = último mes real ({_ult_real:.2f}) · Verde/rojo = desvío favorable/desfavorable')
@@ -1960,20 +2060,20 @@ elif pg == "Modelo Predictivo":
         unique_years=sorted(set(p.year for p in hist['MES_PERIODO']))
         fig=go.Figure()
         fig.add_trace(go.Scatter(x=pred_labels+pred_labels[::-1],y=upper_clean+lower_clean[::-1],fill='toself',fillcolor='rgba(59,130,246,0.15)',line=dict(color='rgba(0,0,0,0)'),name='Intervalo ±1.5σ',hoverinfo='skip'))
-        fig.add_trace(go.Scatter(x=pred_labels,y=upper_clean,mode='lines',line=dict(color='#3b82f6',width=1,dash='dot'),name='CI sup',hovertemplate='CI sup: %{y:.2f} L/100km<extra></extra>'))
-        fig.add_trace(go.Scatter(x=pred_labels,y=lower_clean,mode='lines',line=dict(color='#3b82f6',width=1,dash='dot'),name='CI inf',hovertemplate='CI inf: %{y:.2f} L/100km<extra></extra>'))
+        fig.add_trace(go.Scatter(x=pred_labels,y=upper_clean,mode='lines',line=dict(color='#338ced',width=1,dash='dot'),name='CI sup',hovertemplate='CI sup: %{y:.2f} L/100km<extra></extra>'))
+        fig.add_trace(go.Scatter(x=pred_labels,y=lower_clean,mode='lines',line=dict(color='#338ced',width=1,dash='dot'),name='CI inf',hovertemplate='CI inf: %{y:.2f} L/100km<extra></extra>'))
         hist_x=[all_labels[i] for i,v in enumerate(all_hist) if v is not None]; hist_y=[v for v in all_hist if v is not None]
-        fig.add_trace(go.Scatter(x=hist_x,y=hist_y,mode='lines+markers',line=dict(color='#ef4444',width=2.5),marker=dict(size=7,color='#ef4444',line=dict(color='#fff',width=1.5)),name='Histórico',hovertemplate='%{x}<br>Real: <b>%{y:.2f} L/100km</b><extra></extra>'))
+        fig.add_trace(go.Scatter(x=hist_x,y=hist_y,mode='lines+markers',line=dict(color='#dc3c3d',width=2.5),marker=dict(size=7,color='#dc3c3d',line=dict(color='#fff',width=1.5)),name='Histórico',hovertemplate='%{x}<br>Real: <b>%{y:.2f} L/100km</b><extra></extra>'))
         pred_x=[all_labels[i] for i,v in enumerate(all_pred) if v is not None]; pred_y=[v for v in all_pred if v is not None]
         fig.add_trace(go.Scatter(x=pred_x,y=pred_y,mode='lines+markers',line=dict(color='#60a5fa',width=2.5,dash='dash'),marker=dict(size=9,color='#60a5fa',symbol='diamond',line=dict(color='#fff',width=1.5)),name='Predicción',hovertemplate='%{x}<br>Pred: <b>%{y:.2f} L/100km</b><extra></extra>'))
         for yr in unique_years[1:]:
             yr_label=f'Ene {yr}'
             if yr_label in all_labels:
                 fig.add_vline(x=yr_label,line_width=1,line_dash='dot',line_color='#334155',annotation_text=str(yr),annotation_position='top',annotation_font_color='#64748b',annotation_font_size=10)
-        fig.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(30,41,59,0.6)',font=dict(color='#e2e8f0'),
-            legend=dict(bgcolor='rgba(15,23,42,0.8)',bordercolor='#334155',borderwidth=1,orientation='h',yanchor='bottom',y=1.02,xanchor='right',x=1),
-            xaxis=dict(gridcolor='#334155',linecolor='#334155',tickfont=dict(color='#94a3b8',size=10),title=dict(text='Período',font=dict(color='#94a3b8')),tickangle=-45),
-            yaxis=dict(gridcolor='#334155',linecolor='#334155',tickfont=dict(color='#94a3b8',size=11),title=dict(text='L/100km',font=dict(color='#94a3b8'))),
+        fig.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(color='#e2e8f0'),
+            legend=dict(bgcolor='rgba(0,0,0,0)',bordercolor='rgba(148,163,184,0.2)',borderwidth=1,orientation='h',yanchor='bottom',y=1.02,xanchor='right',x=1),
+            xaxis=dict(gridcolor=GRID,linecolor='#334155',tickfont=dict(color='#94a3b8',size=10),title=dict(text='Período',font=dict(color='#94a3b8')),tickangle=-45),
+            yaxis=dict(gridcolor=GRID,linecolor='#334155',tickfont=dict(color='#94a3b8',size=11),title=dict(text='L/100km',font=dict(color='#94a3b8'))),
             height=450,margin=dict(l=10,r=10,t=50,b=60),hovermode='x unified')
         st.plotly_chart(fig, use_container_width=True)
         st.caption(f'±1.5σ intervalo de confianza | Línea roja = histórico ({n_meses_entrenamiento} meses) | Línea azul = predicción')
@@ -2008,13 +2108,8 @@ elif pg == "Modelo Predictivo":
 #  PESTAÑA 3 — ANÁLISIS POR PATENTE
 # ═══════════════════════════════════════════════════════════════════════════════
 elif pg == "Análisis por Patente":
-    col_logo3,col_title3=st.columns([1,5])
-    with col_logo3: st.image(LOGO_URL, width=130)
-    with col_title3:
-        st.markdown(f"""<div style='padding:8px 0;'>
-        <div style='font-size:1.6rem;font-weight:800;color:#f1f5f9;'>Análisis por Patente — {anio_sel}</div>
-        <div style='font-size:.9rem;color:#94a3b8;margin-top:4px;'>Consumo · IER v4 · Excesos velocidad · Promedios</div>
-        </div>""", unsafe_allow_html=True)
+    page_header("Análisis por patente", "Consumo, IER, excesos de velocidad y comparación contra su modelo.",
+                kicker="Expreso Diemar · Unidad", chips=(f"AÑO {anio_sel}",))
     if df.empty or 'DOMINIO' not in df.columns: st.warning('Sin datos disponibles.'); st.stop()
     resumen=df.groupby('DOMINIO').agg(LITROS_TOTAL=('LITROS','sum'),KM_TOTAL=('KM','sum'),MESES=('MES_PERIODO','nunique')).reset_index()
     resumen['L100KM_PROM']=(resumen['LITROS_TOTAL']/resumen['KM_TOTAL'].replace(0,np.nan)*100).round(2)
@@ -2046,15 +2141,15 @@ elif pg == "Análisis por Patente":
         st.markdown(f'<div class="highlight-min"><b>🟢 Menor consumo — {patente_min["DOMINIO"]}</b> <span style="color:#94a3b8;font-size:.8rem;">({patente_min["MODELO"]})</span><br>Promedio: <b>{patente_min["L100KM_PROM"]:.2f} L/100km</b> &nbsp;|&nbsp; Total: <b>{patente_min["LITROS_TOTAL"]:,.0f} L</b> &nbsp;|&nbsp; {patente_min["KM_TOTAL"]:,.0f} km &nbsp;|&nbsp; {int(patente_min["MESES"])} meses activa</div>', unsafe_allow_html=True)
     st.divider()
     st.markdown(f'<div class="sec-title">Promedio L/100km por Patente — {anio_sel}</div>', unsafe_allow_html=True)
-    colors_bar=[('#ef4444' if r['DOMINIO']==patente_max['DOMINIO'] else ('#22c55e' if r['DOMINIO']==patente_min['DOMINIO'] else '#3b82f6')) for _,r in resumen.iterrows()]
+    colors_bar=[('#dc3c3d' if r['DOMINIO']==patente_max['DOMINIO'] else ('#0aac23' if r['DOMINIO']==patente_min['DOMINIO'] else '#338ced')) for _,r in resumen.iterrows()]
     fig_bar=go.Figure([go.Bar(x=resumen['DOMINIO'],y=resumen['L100KM_PROM'],marker_color=colors_bar,
         text=resumen['L100KM_PROM'].apply(lambda v:f'{v:.1f}'),textposition='outside',textfont=dict(color='#e2e8f0',size=10),
         hovertemplate='<b>%{x}</b><br>L/100km: %{y:.2f}<extra></extra>')])
     promedio_flota=resumen['L100KM_PROM'].mean()
-    fig_bar.add_hline(y=promedio_flota,line_dash='dot',line_color='#f59e0b',line_width=2,annotation_text=f'Promedio flota: {promedio_flota:.2f}',annotation_position='top right',annotation_font_color='#fbbf24',annotation_font_size=11)
-    fig_bar.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(30,41,59,0.6)',font=dict(color='#e2e8f0'),
-        xaxis=dict(gridcolor='#334155',tickfont=dict(color='#94a3b8',size=10),tickangle=-45),
-        yaxis=dict(gridcolor='#334155',tickfont=dict(color='#94a3b8'),title=dict(text='L/100km',font=dict(color='#94a3b8'))),
+    fig_bar.add_hline(y=promedio_flota,line_dash='dot',line_color='#fbb315',line_width=2,annotation_text=f'Promedio flota: {promedio_flota:.2f}',annotation_position='top right',annotation_font_color='#fbbf24',annotation_font_size=11)
+    fig_bar.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(color='#e2e8f0'),
+        xaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8',size=10),tickangle=-45),
+        yaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8'),title=dict(text='L/100km',font=dict(color='#94a3b8'))),
         height=420,margin=dict(l=10,r=10,t=30,b=80),showlegend=False)
     st.plotly_chart(fig_bar, use_container_width=True)
     st.caption('🔴 Mayor consumo · 🟢 Menor consumo · 🔵 Resto · Línea amarilla = promedio flota')
@@ -2075,10 +2170,11 @@ elif pg == "Análisis por Patente":
                     except: row_text.append('')
                 text_vals.append(row_text)
             fig_heat=go.Figure(go.Heatmap(z=z_vals,x=x_vals,y=y_vals,text=text_vals,texttemplate='%{text}',
-                colorscale=[[0.0,'#052e16'],[0.35,'#16a34a'],[0.65,'#f59e0b'],[1.0,'#7f1d1d']],
+                colorscale=[[0.0,'#1f5fb0'],[0.5,'#2b3445'],[1.0,'#e76624']], xgap=2, ygap=2,
+                zmid=float(np.nanmedian(pivot_wide.values.astype(float))),   # gris = mediana; azul = gasta menos, naranja = gasta más
                 colorbar=dict(title=dict(text='L/100km',font=dict(color='#94a3b8')),tickfont=dict(color='#94a3b8'),bgcolor='rgba(0,0,0,0)'),
                 hovertemplate='Patente: <b>%{y}</b><br>Mes: %{x}<br>L/100km: <b>%{z:.2f}</b><extra></extra>'))
-            fig_heat.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(30,41,59,0.6)',font=dict(color='#e2e8f0'),
+            fig_heat.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(color='#e2e8f0'),
                 xaxis=dict(tickfont=dict(color='#94a3b8',size=10),tickangle=-45,side='bottom'),
                 yaxis=dict(tickfont=dict(color='#94a3b8',size=10)),height=max(300,len(y_vals)*40),margin=dict(l=10,r=10,t=20,b=60))
             st.plotly_chart(fig_heat, use_container_width=True)
@@ -2102,7 +2198,7 @@ elif pg == "Análisis por Patente":
                 _mod_ier=ier_row['MODELO']
                 st.markdown('<div class="sec-title">📊 Índice de Eficiencia Relativa (IER v9)</div>', unsafe_allow_html=True)
                 ier_v=ier_row['IER']
-                sc_color=('#22c55e' if ier_v>=105 else ('#f59e0b' if ier_v>=95 else ('#f97316' if ier_v>=85 else '#ef4444')))
+                sc_color=('#0aac23' if ier_v>=105 else ('#fbb315' if ier_v>=95 else ('#f18a59' if ier_v>=85 else '#dc3c3d')))
                 ia1,ia2,ia3=st.columns([1,2,2])
                 with ia1:
                     st.markdown(f'<div class="ier-gauge-wrap"><div class="kpi-label">IER v9</div><div class="ier-score-big" style="color:{sc_color};">{ier_v:.1f}</div><div class="ier-clasif">{ier_row["CLASIFICACION"]}</div><div style="font-size:.72rem;color:#94a3b8;margin-top:6px;">base 100 = prom. {_mod_ier}</div></div>', unsafe_allow_html=True)
@@ -2113,7 +2209,7 @@ elif pg == "Análisis por Patente":
                         if pd.isnull(_n):
                             st.markdown(f'<div class="ier-comp-row"><div class="ier-comp-label">{IER_NOMBRES[_k]} <span style="color:#94a3b8;">({_w*100:.0f}%)</span></div><div class="ier-comp-val" style="color:#94a3b8;">sin dato</div></div>', unsafe_allow_html=True)
                             continue
-                        _bc='#22c55e' if (pd.isnull(_p) or _p>=0) else '#ef4444'
+                        _bc='#0aac23' if (pd.isnull(_p) or _p>=0) else '#dc3c3d'
                         _pt=f'{_p:+.1f}' if pd.notnull(_p) else '—'
                         st.markdown(f'<div class="ier-comp-row"><div class="ier-comp-label">{IER_NOMBRES[_k]} <span style="color:#94a3b8;">({_w*100:.0f}%)</span></div><div class="ier-comp-bar-bg"><div class="ier-comp-bar" style="width:{int(min(max(_n,0),10)*10)}%;background:{_bc}"></div></div><div class="ier-comp-val" style="color:{_bc};">{_n:.1f} · {_pt}</div></div>', unsafe_allow_html=True)
                 with ia3:
@@ -2147,13 +2243,13 @@ elif pg == "Análisis por Patente":
             st.divider()
             fig_pat=go.Figure()
             fig_pat.add_trace(go.Bar(x=df_pat_mes['MES_STR'],y=df_pat_mes['LITROS'],name='Litros',marker_color='rgba(59,130,246,0.5)',yaxis='y2',hovertemplate='%{x}<br>Litros: <b>%{y:,.0f}</b><extra></extra>'))
-            fig_pat.add_trace(go.Scatter(x=df_pat_mes['MES_STR'],y=df_pat_mes['L100'],name='L/100km',mode='lines+markers',line=dict(color='#ef4444',width=2.5),marker=dict(size=8,color='#ef4444',line=dict(color='#fff',width=1.5)),hovertemplate='%{x}<br>L/100km: <b>%{y:.2f}</b><extra></extra>'))
-            fig_pat.add_hline(y=l100_prom_pat,line_dash='dot',line_color='#f59e0b',annotation_text=f'Prom: {l100_prom_pat:.2f}',annotation_font_color='#fbbf24')
-            fig_pat.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(30,41,59,0.6)',font=dict(color='#e2e8f0'),
-                xaxis=dict(gridcolor='#334155',tickfont=dict(color='#94a3b8',size=10),tickangle=-30),
-                yaxis=dict(gridcolor='#334155',tickfont=dict(color='#94a3b8'),title=dict(text='L/100km',font=dict(color='#ef4444'))),
-                yaxis2=dict(overlaying='y',side='right',tickfont=dict(color='#3b82f6'),title=dict(text='Litros',font=dict(color='#3b82f6')),showgrid=False),
-                legend=dict(bgcolor='rgba(15,23,42,0.8)',bordercolor='#334155',borderwidth=1,orientation='h',yanchor='bottom',y=1.02,xanchor='right',x=1),
+            fig_pat.add_trace(go.Scatter(x=df_pat_mes['MES_STR'],y=df_pat_mes['L100'],name='L/100km',mode='lines+markers',line=dict(color='#dc3c3d',width=2.5),marker=dict(size=8,color='#dc3c3d',line=dict(color='#fff',width=1.5)),hovertemplate='%{x}<br>L/100km: <b>%{y:.2f}</b><extra></extra>'))
+            fig_pat.add_hline(y=l100_prom_pat,line_dash='dot',line_color='#fbb315',annotation_text=f'Prom: {l100_prom_pat:.2f}',annotation_font_color='#fbbf24')
+            fig_pat.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(color='#e2e8f0'),
+                xaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8',size=10),tickangle=-30),
+                yaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8'),title=dict(text='L/100km',font=dict(color='#dc3c3d'))),
+                yaxis2=dict(overlaying='y',side='right',tickfont=dict(color='#338ced'),title=dict(text='Litros',font=dict(color='#338ced')),showgrid=False),
+                legend=dict(bgcolor='rgba(0,0,0,0)',bordercolor='rgba(148,163,184,0.2)',borderwidth=1,orientation='h',yanchor='bottom',y=1.02,xanchor='right',x=1),
                 height=370,margin=dict(l=10,r=50,t=40,b=50))
             st.plotly_chart(fig_pat, use_container_width=True)
             with st.expander(f'Ver tabla mensual — {pat_sel}'):
@@ -2178,13 +2274,8 @@ elif pg == "Análisis por Patente":
 #  PESTAÑA 4 — DATOS OPERATIVOS
 # ═══════════════════════════════════════════════════════════════════════════════
 elif pg == "Datos Operativos":
-    col_logo4,col_title4=st.columns([1,5])
-    with col_logo4: st.image(LOGO_URL, width=130)
-    with col_title4:
-        st.markdown(f"""<div style='padding:8px 0;'>
-        <div style='font-size:1.6rem;font-weight:800;color:#f1f5f9;'>Datos Operativos</div>
-        <div style='font-size:.9rem;color:#94a3b8;margin-top:4px;'>Peso entregado por patente &middot; Ton·km/L &middot; Productividad de carga</div>
-        </div>""", unsafe_allow_html=True)
+    page_header("Datos operativos", "Peso entregado por patente, ton·km/L y productividad de carga.",
+                kicker="Expreso Diemar · Operación", chips=("FUENTE · BI CARGAS",))
     if df_carga_raw is None or df_carga_raw.empty:
         st.warning('⚠️ No hay datos de carga disponibles. Verificá la conexión al sistema BI (reporte_hojas.xlsx).')
         st.stop()
@@ -2262,19 +2353,19 @@ elif pg == "Datos Operativos":
         def _cuadrante(row):
             bajo = row['L100KM'] <= _l100_med
             alto = row['KG_KM']  >= _kgkm_med
-            if   bajo and alto:     return '🟢 Ideal','#22c55e','Eficiente y bien cargado.'
-            elif bajo and not alto: return '🟡 Subutilizado','#f59e0b','Consumo eficiente pero baja densidad de carga. Revisar rutas / retornos vacíos.'
-            elif not bajo and alto: return '🟠 Consumo alto','#f97316','Bien cargado pero consume en exceso. Revisar mecánica/conducción.'
-            else:                   return '🔴 Crítico','#ef4444','Consumo alto y baja carga. Intervención urgente.'
+            if   bajo and alto:     return '🟢 Ideal','#0aac23','Eficiente y bien cargado.'
+            elif bajo and not alto: return '🟡 Subutilizado','#fbb315','Consumo eficiente pero baja densidad de carga. Revisar rutas / retornos vacíos.'
+            elif not bajo and alto: return '🟠 Consumo alto','#f18a59','Bien cargado pero consume en exceso. Revisar mecánica/conducción.'
+            else:                   return '🔴 Crítico','#dc3c3d','Consumo alto y baja carga. Intervención urgente.'
         _mat[['CUAD_LABEL','CUAD_COLOR','CUAD_DESC']] = pd.DataFrame(_mat.apply(_cuadrante,axis=1).tolist(), index=_mat.index)
         _x_min = _mat['L100KM'].min()*0.95; _x_max = _mat['L100KM'].max()*1.05
         _y_min = _mat['KG_KM'].min()*0.90;  _y_max = _mat['KG_KM'].max()*1.10
         fig_mat = go.Figure()
         _quad_cfg = [
-            ([_x_min,_l100_med],[_kgkm_med,_y_max],'rgba(34,197,94,0.12)','#22c55e','🟢 IDEAL','Eficiente + bien cargado',_x_min,_y_max,'top left'),
-            ([_l100_med,_x_max],[_kgkm_med,_y_max],'rgba(249,115,22,0.12)','#f97316','🟠 CONSUMO ALTO','Carga OK · consumo excesivo',_x_max,_y_max,'top right'),
-            ([_x_min,_l100_med],[_y_min,_kgkm_med],'rgba(245,158,11,0.12)','#f59e0b','🟡 SUBUTILIZADO','Eficiente · poca carga',_x_min,_y_min,'bottom left'),
-            ([_l100_med,_x_max],[_y_min,_kgkm_med],'rgba(239,68,68,0.12)','#ef4444','🔴 CRÍTICO','Consumo alto + baja carga',_x_max,_y_min,'bottom right'),
+            ([_x_min,_l100_med],[_kgkm_med,_y_max],'rgba(34,197,94,0.12)','#0aac23','🟢 IDEAL','Eficiente + bien cargado',_x_min,_y_max,'top left'),
+            ([_l100_med,_x_max],[_kgkm_med,_y_max],'rgba(249,115,22,0.12)','#f18a59','🟠 CONSUMO ALTO','Carga OK · consumo excesivo',_x_max,_y_max,'top right'),
+            ([_x_min,_l100_med],[_y_min,_kgkm_med],'rgba(245,158,11,0.12)','#fbb315','🟡 SUBUTILIZADO','Eficiente · poca carga',_x_min,_y_min,'bottom left'),
+            ([_l100_med,_x_max],[_y_min,_kgkm_med],'rgba(239,68,68,0.12)','#dc3c3d','🔴 CRÍTICO','Consumo alto + baja carga',_x_max,_y_min,'bottom right'),
         ]
         for _xr,_yr,_fc,_ec,_title,_sub,_ax,_ay,_apos in _quad_cfg:
             fig_mat.add_shape(type='rect', x0=_xr[0], x1=_xr[1], y0=_yr[0], y1=_yr[1],
@@ -2316,18 +2407,18 @@ elif pg == "Datos Operativos":
             ),
             showlegend=False
         ))
-        fig_mat.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(30,41,59,0.6)', font=dict(color='#e2e8f0'),
-            xaxis=dict(gridcolor='#334155', tickfont=dict(color='#94a3b8',size=11),
+        fig_mat.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', font=dict(color='#e2e8f0'),
+            xaxis=dict(gridcolor=GRID, tickfont=dict(color='#94a3b8',size=11),
                 title=dict(text='L / 100 km   —   litros consumidos por cada 100 km   (← menor = más eficiente)', font=dict(color='#94a3b8',size=11)),
                 range=[_x_min,_x_max]),
-            yaxis=dict(gridcolor='#334155', tickfont=dict(color='#94a3b8',size=11),
+            yaxis=dict(gridcolor=GRID, tickfont=dict(color='#94a3b8',size=11),
                 title=dict(text='kg / km   —   kg de carga entregados por km   (↑ mayor = más productivo)', font=dict(color='#94a3b8',size=11)),
                 range=[_y_min,_y_max]),
             height=560, margin=dict(l=70,r=50,t=40,b=70))
         st.plotly_chart(fig_mat, use_container_width=True)
         st.caption('Cada punto = una patente · Líneas punteadas = mediana de la flota · Hover para diagnóstico completo')
         st.markdown('<div class="sec-title">📋 Diagnóstico Individual por Patente</div>', unsafe_allow_html=True)
-        _mat_sorted = _mat.sort_values('CUAD_COLOR', key=lambda s: s.map({'#ef4444':0,'#f97316':1,'#f59e0b':2,'#22c55e':3}))
+        _mat_sorted = _mat.sort_values('CUAD_COLOR', key=lambda s: s.map({'#dc3c3d':0,'#f18a59':1,'#fbb315':2,'#0aac23':3}))
         _diag_cols = st.columns(min(4, len(_mat_sorted)))
         for _i, (_, _r) in enumerate(_mat_sorted.iterrows()):
             with _diag_cols[_i % len(_diag_cols)]:
@@ -2337,7 +2428,7 @@ elif pg == "Datos Operativos":
                 _vacios_txt = f"{_n_vac}/{_n_tot} viajes vacíos ({_pct_v:.0f}%)" if _n_tot>0 else "sin datos de viajes"
                 _bc = _r['CUAD_COLOR']
                 st.markdown(f"""
-                <div style="background:#1e293b;border-radius:12px;padding:16px;border-left:5px solid {_bc};margin-bottom:12px;">
+                <div style="background:linear-gradient(180deg,rgba(15,23,41,.92),rgba(11,18,32,.92));border:1px solid rgba(148,163,184,.14);border-radius:16px;padding:16px;box-shadow:inset 3px 0 0 {_bc};margin-bottom:12px;">
                   <div style="font-size:.95rem;font-weight:800;color:#f1f5f9;">{_r['DOMINIO']}</div>
                   <div style="font-size:.72rem;color:#94a3b8;margin-bottom:8px;">{_r['MODELO']}</div>
                   <div style="font-size:1.1rem;font-weight:700;color:{_bc};margin-bottom:6px;">{_r['CUAD_LABEL']}</div>
@@ -2367,10 +2458,10 @@ elif pg == "Datos Operativos":
         z_vals=pivot_carga[meses_cols].values.tolist(); y_vals=pivot_carga['DOMINIO'].tolist()
         txt_vals=[[f'{v:,.1f}' if v>0 else '' for v in row] for row in z_vals]
         fig_heat_c=go.Figure(go.Heatmap(z=z_vals,x=meses_cols,y=y_vals,text=txt_vals,texttemplate='%{text}',
-            colorscale=[[0.0,'#1e293b'],[0.3,'#1d4ed8'],[0.65,'#7c3aed'],[1.0,'#be185d']],
+            colorscale=[[0.0,'#0f1729'],[0.5,'#1f5fb0'],[1.0,'#7cc4ff']], xgap=2, ygap=2,
             colorbar=dict(title=dict(text='Ton',font=dict(color='#94a3b8')),tickfont=dict(color='#94a3b8'),bgcolor='rgba(0,0,0,0)'),
             hovertemplate='Patente: <b>%{y}</b><br>Mes: %{x}<br>Peso: <b>%{z:,.1f} ton</b><extra></extra>'))
-        fig_heat_c.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(30,41,59,0.6)',font=dict(color='#e2e8f0'),
+        fig_heat_c.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(color='#e2e8f0'),
             xaxis=dict(tickfont=dict(color='#94a3b8',size=10),tickangle=-45,side='bottom'),
             yaxis=dict(tickfont=dict(color='#94a3b8',size=10)),height=max(300,len(y_vals)*40),margin=dict(l=10,r=10,t=20,b=60))
         st.plotly_chart(fig_heat_c, use_container_width=True)
@@ -2380,15 +2471,15 @@ elif pg == "Datos Operativos":
         pivot_show=pivot_show.rename(columns={'DOMINIO':'Patente','TOTAL':'TOTAL año'})
         st.dataframe(pivot_show, use_container_width=True, hide_index=True)
     st.markdown(f'<div class="sec-title">Evolución Mensual de Peso Entregado por Patente — {_rango_txt}</div>', unsafe_allow_html=True)
-    COLORES_PAT=['#3b82f6','#f97316','#22c55e','#a855f7','#f43f5e','#06b6d4','#eab308','#84cc16']
+    COLORES_PAT=['#338ced','#f18a59','#0aac23','#a855f7','#f43f5e','#06b6d4','#eab308','#84cc16']
     fig_bar_c=go.Figure()
     for i,(_,row) in enumerate(pivot_carga.iterrows()):
         dom=row['DOMINIO']; vals=[row.get(m,0) for m in meses_cols]
         fig_bar_c.add_trace(go.Bar(name=dom,x=meses_cols,y=vals,marker_color=COLORES_PAT[i%len(COLORES_PAT)],hovertemplate=f'<b>{dom}</b><br>%{{x}}: <b>%{{y:,.1f}} ton</b><extra></extra>'))
-    fig_bar_c.update_layout(barmode='stack',paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(30,41,59,0.6)',font=dict(color='#e2e8f0'),
-        xaxis=dict(gridcolor='#334155',tickfont=dict(color='#94a3b8',size=10),tickangle=-45),
-        yaxis=dict(gridcolor='#334155',tickfont=dict(color='#94a3b8'),title=dict(text='Toneladas entregadas',font=dict(color='#94a3b8'))),
-        legend=dict(bgcolor='rgba(15,23,42,0.8)',bordercolor='#334155',borderwidth=1,orientation='h',yanchor='bottom',y=1.02,xanchor='right',x=1),
+    fig_bar_c.update_layout(barmode='stack',paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(color='#e2e8f0'),
+        xaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8',size=10),tickangle=-45),
+        yaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8'),title=dict(text='Toneladas entregadas',font=dict(color='#94a3b8'))),
+        legend=dict(bgcolor='rgba(0,0,0,0)',bordercolor='rgba(148,163,184,0.2)',borderwidth=1,orientation='h',yanchor='bottom',y=1.02,xanchor='right',x=1),
         height=420,margin=dict(l=10,r=10,t=50,b=70))
     st.plotly_chart(fig_bar_c, use_container_width=True)
     st.divider()
@@ -2421,11 +2512,11 @@ elif pg == "Datos Operativos":
         if sub_valid.empty: continue
         fig_tkml.add_trace(go.Scatter(x=sub_valid['MES_STR'],y=sub_valid['TONKML'],name=dom,mode='lines+markers',line=dict(color=COLORES_PAT[i%len(COLORES_PAT)],width=2.5),marker=dict(size=8,line=dict(color='#fff',width=1.5)),hovertemplate=f'<b>{dom}</b><br>%{{x}}: <b>%{{y:.2f}} ton·km/L</b><extra></extra>'))
     if not tkml_valid.empty:
-        fig_tkml.add_hline(y=tkml_valid.mean(),line_dash='dot',line_color='#f59e0b',line_width=2,annotation_text=f'Promedio: {tkml_valid.mean():.2f}',annotation_position='top right',annotation_font_color='#fbbf24',annotation_font_size=11)
-    fig_tkml.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(30,41,59,0.6)',font=dict(color='#e2e8f0'),
-        xaxis=dict(gridcolor='#334155',tickfont=dict(color='#94a3b8',size=10),tickangle=-30),
-        yaxis=dict(gridcolor='#334155',tickfont=dict(color='#94a3b8'),title=dict(text='ton·km/L',font=dict(color='#94a3b8'))),
-        legend=dict(bgcolor='rgba(15,23,42,0.8)',bordercolor='#334155',borderwidth=1,orientation='h',yanchor='bottom',y=1.02,xanchor='right',x=1),
+        fig_tkml.add_hline(y=tkml_valid.mean(),line_dash='dot',line_color='#fbb315',line_width=2,annotation_text=f'Promedio: {tkml_valid.mean():.2f}',annotation_position='top right',annotation_font_color='#fbbf24',annotation_font_size=11)
+    fig_tkml.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(color='#e2e8f0'),
+        xaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8',size=10),tickangle=-30),
+        yaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8'),title=dict(text='ton·km/L',font=dict(color='#94a3b8'))),
+        legend=dict(bgcolor='rgba(0,0,0,0)',bordercolor='rgba(148,163,184,0.2)',borderwidth=1,orientation='h',yanchor='bottom',y=1.02,xanchor='right',x=1),
         height=400,margin=dict(l=10,r=10,t=50,b=50))
     st.plotly_chart(fig_tkml, use_container_width=True)
     _tm_ok=tonkml_mes[tonkml_mes['TONKML'].notna()].assign(TKM=lambda d:d['TON_VIAJE']*d['KM'])
@@ -2434,14 +2525,14 @@ elif pg == "Datos Operativos":
     rank_tkml=rank_tkml[rank_tkml['TONKML_ANUAL'].notna()].sort_values('TONKML_ANUAL',ascending=True)
     if not rank_tkml.empty:
         fig_rank=go.Figure([go.Bar(y=rank_tkml['DOMINIO'],x=rank_tkml['TONKML_ANUAL'],orientation='h',
-            marker_color=['#22c55e' if v==rank_tkml['TONKML_ANUAL'].max() else ('#ef4444' if v==rank_tkml['TONKML_ANUAL'].min() else '#3b82f6') for v in rank_tkml['TONKML_ANUAL']],
+            marker_color=['#0aac23' if v==rank_tkml['TONKML_ANUAL'].max() else ('#dc3c3d' if v==rank_tkml['TONKML_ANUAL'].min() else '#338ced') for v in rank_tkml['TONKML_ANUAL']],
             text=[f'{v:.2f}' for v in rank_tkml['TONKML_ANUAL']],textposition='outside',textfont=dict(color='#e2e8f0',size=10),
             hovertemplate='<b>%{y}</b><br>ton·km/L: <b>%{x:.2f}</b><extra></extra>')])
         prom_r=rank_tkml['TONKML_ANUAL'].mean()
-        fig_rank.add_vline(x=prom_r,line_dash='dot',line_color='#f59e0b',line_width=2,annotation_text=f'Prom: {prom_r:.2f}',annotation_position='top',annotation_font_color='#fbbf24',annotation_font_size=11)
-        fig_rank.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(30,41,59,0.6)',font=dict(color='#e2e8f0'),
-            xaxis=dict(gridcolor='#334155',tickfont=dict(color='#94a3b8'),title=dict(text='ton·km/L del período',font=dict(color='#94a3b8'))),
-            yaxis=dict(gridcolor='#334155',tickfont=dict(color='#94a3b8',size=10)),
+        fig_rank.add_vline(x=prom_r,line_dash='dot',line_color='#fbb315',line_width=2,annotation_text=f'Prom: {prom_r:.2f}',annotation_position='top',annotation_font_color='#fbbf24',annotation_font_size=11)
+        fig_rank.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(color='#e2e8f0'),
+            xaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8'),title=dict(text='ton·km/L del período',font=dict(color='#94a3b8'))),
+            yaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8',size=10)),
             height=max(300,len(rank_tkml)*50+80),margin=dict(l=10,r=120,t=30,b=30),showlegend=False)
         st.plotly_chart(fig_rank, use_container_width=True)
     st.caption(f'Fuente: reporte_hojas.xlsx (BI Expreso) · Telemetría Google Sheets · Período {_rango_txt}')
@@ -2454,13 +2545,8 @@ elif pg == "🗺️ Mapa Excesos":
     from folium.plugins import HeatMap, MarkerCluster
     from streamlit_folium import st_folium
 
-    col_logo_m, col_title_m = st.columns([1,5])
-    with col_logo_m: st.image(LOGO_URL, width=130)
-    with col_title_m:
-        st.markdown(f"""<div style='padding:8px 0;'>
-        <div style='font-size:1.6rem;font-weight:800;color:#f1f5f9;'>🗺️ Mapa de Excesos de Velocidad</div>
-        <div style='font-size:.9rem;color:#94a3b8;margin-top:4px;'>Geolocalización de eventos &gt;{LIMITE_VELOCIDAD} km/h · {anio_sel}</div>
-        </div>""", unsafe_allow_html=True)
+    page_header("Mapa de excesos de velocidad", f"Geolocalización de eventos por encima de {LIMITE_VELOCIDAD} km/h.",
+                kicker="Expreso Diemar · Seguridad", chips=(f"AÑO {anio_sel}", f"LÍMITE {LIMITE_VELOCIDAD} KM/H"))
 
     if df_vel_filtrado.empty:
         st.warning('Sin eventos de velocidad en el período filtrado.')
@@ -2536,12 +2622,12 @@ elif pg == "🗺️ Mapa Excesos":
     if modo.startswith('🔥'):
         heat_data = [[r['LAT'], r['LON'], float(r['EXCESO_KMH'])] for _, r in df_map.iterrows()]
         HeatMap(heat_data, radius=15, blur=20, max_zoom=10,
-                gradient={0.2:'#22c55e', 0.4:'#f59e0b', 0.6:'#f97316', 0.8:'#ef4444', 1.0:'#7f1d1d'}).add_to(m)
+                gradient={0.2:'#0aac23', 0.4:'#fbb315', 0.6:'#f18a59', 0.8:'#dc3c3d', 1.0:'#7f1d1d'}).add_to(m)
 
     elif modo.startswith('📍'):
         cluster = MarkerCluster().add_to(m)
         for _, r in df_map.iterrows():
-            color = '#ef4444' if r['EXCESO_KMH']>=15 else ('#f97316' if r['EXCESO_KMH']>=7 else '#f59e0b')
+            color = '#dc3c3d' if r['EXCESO_KMH']>=15 else ('#f18a59' if r['EXCESO_KMH']>=7 else '#fbb315')
             ubic = r.get('UBICACION', '—')
             popup = f"""<b>{r['DOMINIO']}</b> ({r['MODELO']})<br>
             Vel: <b>{r['VELOCIDAD']:.0f} km/h</b><br>
@@ -2557,7 +2643,7 @@ elif pg == "🗺️ Mapa Excesos":
 
     else:
         for _, r in df_map.iterrows():
-            color = '#ef4444' if r['EXCESO_KMH']>=15 else ('#f97316' if r['EXCESO_KMH']>=7 else '#f59e0b')
+            color = '#dc3c3d' if r['EXCESO_KMH']>=15 else ('#f18a59' if r['EXCESO_KMH']>=7 else '#fbb315')
             radius = 4 + min(r['EXCESO_KMH']/3, 10)
             ubic = r.get('UBICACION', '—')
             popup = f"""<b>{r['DOMINIO']}</b> ({r['MODELO']})<br>
@@ -2614,19 +2700,14 @@ elif pg == "🗺️ Mapa Excesos":
 #  PESTAÑA — DIAGNÓSTICO
 # ═══════════════════════════════════════════════════════════════════════════════
 elif pg == "🔧 Diagnóstico":
-    col_logo5, col_title5 = st.columns([1,5])
-    with col_logo5: st.image(LOGO_URL, width=130)
-    with col_title5:
-        st.markdown(f"""<div style='padding:8px 0;'>
-        <div style='font-size:1.6rem;font-weight:800;color:#f1f5f9;'>🔧 Diagnóstico de Fuentes</div>
-        <div style='font-size:.9rem;color:#94a3b8;margin-top:4px;'>Estado de cada fuente de datos · {pd.Timestamp.now().strftime("%Y-%m-%d %H:%M:%S")}</div>
-        </div>""", unsafe_allow_html=True)
+    page_header("Diagnóstico de fuentes", "Estado de cada fuente de datos y columnas detectadas.",
+                kicker="Expreso Diemar · Sistema", chips=(pd.Timestamp.now().strftime("%Y-%m-%d %H:%M:%S"),))
     st.divider()
     def _diag_card(titulo, ok, detalle, sub=''):
-        color = '#22c55e' if ok else '#ef4444'
+        color = '#0aac23' if ok else '#dc3c3d'
         icon  = '✅' if ok else '❌'
         st.markdown(f"""
-        <div style="background:#1e293b;border-radius:12px;padding:14px 18px;border-left:5px solid {color};margin:8px 0;">
+        <div style="background:linear-gradient(180deg,rgba(15,23,41,.92),rgba(11,18,32,.92));border:1px solid rgba(148,163,184,.14);border-radius:16px;padding:14px 18px;box-shadow:inset 3px 0 0 {color};margin:8px 0;">
           <div style="font-size:1rem;font-weight:700;color:#f1f5f9;">{icon} {titulo}</div>
           <div style="font-size:.85rem;color:#e2e8f0;margin-top:4px;">{detalle}</div>
           <div style="font-size:.75rem;color:#94a3b8;margin-top:2px;font-family:monospace;">{sub}</div>
@@ -2684,7 +2765,7 @@ elif pg == "🔧 Diagnóstico":
         _in_tel = _pat in _tel_doms
         _in_man = _pat in _man_doms
         _match = _in_tel and _in_man
-        _color = '#22c55e' if _match else '#ef4444'
+        _color = '#0aac23' if _match else '#dc3c3d'
         _icon  = '✅' if _match else '❌'
         st.markdown(f"""
         <div style="background:#0f172a;border:1px solid {_color};border-radius:6px;padding:8px 12px;margin:4px 0;font-size:.78rem;font-family:monospace;color:#e2e8f0;">
@@ -2706,7 +2787,7 @@ elif pg == "🔧 Diagnóstico":
     _diag_card('Score conducción (3 hojas)', _ok_man, _det_man, f'Sheet: {MANEJO_SHEET_ID}')
     for d in manejo_diag:
         _ok = d['err'] == 'OK'
-        _color = '#22c55e' if _ok else '#ef4444'
+        _color = '#0aac23' if _ok else '#dc3c3d'
         _icon  = '✅' if _ok else '❌'
         _usadas = ' · '.join(f"{k}: <code>{v}</code>" for k, v in d.get('cols_usadas', {}).items())
         st.markdown(f"""
