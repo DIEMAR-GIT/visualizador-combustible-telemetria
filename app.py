@@ -103,9 +103,6 @@ MANEJO_SHEETS   = [
     {"gid": "738544003",  "modelo": "S-Way"},
     {"gid": "2022308308", "modelo": "Scania"},
 ]
-# ── DATOS ARREGLOS / REPARACIONES (Gasto por patente) ──────────────────────
-ARREGLOS_SHEET_ID = "1u7cckay0IJ60bfoKk2OZo-TjCvTbH9O1wKxNFdSKDCQ"
-ARREGLOS_GID      = "33208473"
 # ── GASTO COMBUSTIBLE ACTUAL (misma planilla, otra hoja) ──────────────────
 DARK_CSS = """
 <style>
@@ -827,53 +824,6 @@ def cargar_datos_manejo():
     out = (out.groupby(['DOMINIO', 'MES'], as_index=False)
               .agg({**{c: 'mean' for c in num}, 'MODELO': 'first', 'RALENTI_LETRA': 'first'}))
     return out[cols_out].reset_index(drop=True), diag
-def cargar_arreglos():
-    from io import StringIO
-    diag = {'status': '?', 'rows': 0, 'cols': [], 'col_dom': None,
-            'col_fecha': None, 'col_monto': None, 'err': ''}
-    try:
-        url = f"https://docs.google.com/spreadsheets/d/{ARREGLOS_SHEET_ID}/gviz/tq?tqx=out:csv&gid={ARREGLOS_GID}"
-        r = requests.get(url, timeout=20)
-        diag['status'] = r.status_code
-        if r.status_code != 200:
-            diag['err'] = f'HTTP {r.status_code}'
-            return pd.DataFrame(), diag
-        df = pd.read_csv(StringIO(r.text))
-        df.columns = [str(c).strip() for c in df.columns]
-        diag['cols'] = list(df.columns)
-        diag['rows'] = len(df)
-        col_dom   = next((c for c in df.columns if any(k in c.upper() for k in ['PATENTE','DOMINIO','MOVIL','MÓVIL','UNIDAD','INTERNO'])), None)
-        col_fecha = next((c for c in df.columns if 'FECHA' in c.upper() or 'DATE' in c.upper()), None)
-        col_monto = next((c for c in df.columns if any(k in c.upper() for k in ['IMPORTE','MONTO','COSTO','GASTO','TOTAL','PRECIO','VALOR'])), None)
-        col_desc  = next((c for c in df.columns if any(k in c.upper() for k in ['DESCRIP','DETALLE','CONCEPTO','TIPO','TRABAJO','ARREGLO','REPARAC','OBSERV'])), None)
-        diag['col_dom'] = col_dom; diag['col_fecha'] = col_fecha; diag['col_monto'] = col_monto
-        if col_dom is None or col_monto is None:
-            diag['err'] = f'No se detectó columna patente/monto. Cols: {list(df.columns)}'
-            return pd.DataFrame(), diag
-        def parse_monto(s):
-            s = str(s).strip()
-            if s == '' or s.lower() == 'nan':
-                return np.nan
-            import re
-            s = re.sub(r'[^\d,.\-]', '', s)
-            if ',' in s and '.' in s:
-                s = s.replace('.', '').replace(',', '.')
-            elif ',' in s:
-                s = s.replace(',', '.')
-            return pd.to_numeric(s, errors='coerce')
-        out = pd.DataFrame()
-        out['DOMINIO']     = df[col_dom].apply(normalizar_patente)
-        out['MONTO']       = df[col_monto].apply(parse_monto)
-        out['FECHA']       = pd.to_datetime(df[col_fecha], errors='coerce', dayfirst=True) if col_fecha else pd.NaT
-        out['DESCRIPCION'] = df[col_desc].astype(str).str.strip() if col_desc else ''
-        out['MONTO']       = pd.to_numeric(out['MONTO'], errors='coerce')
-        out = out[(out['DOMINIO'].str.len() > 2) & out['MONTO'].notna() & (out['MONTO'] > 0)].copy()
-        out['MES'] = out['FECHA'].dt.to_period('M')
-        diag['err'] = 'OK'
-        return out.reset_index(drop=True), diag
-    except Exception as e:
-        diag['err'] = str(e)[:160]
-        return pd.DataFrame(), diag
 # Modelo de cada patente: sale de la hoja de conducción en la que figura
 # (STRALIS_RAW / SWAY_RAW / SCANIA_RAW). Si no figura, se usan las listas fijas.
 MODELO_HOJA = {}
@@ -1105,7 +1055,6 @@ with st.spinner('Cargando telemetría, velocidades y datos de carga...'):
     df_viajes_ier, viajes_ier_diag = cargar_viajes_ier(tractores_flota)
     df_viajes_raw   = cargar_viajes_todos()
     df_manejo_raw, manejo_diag = cargar_datos_manejo()
-    df_arreglos_raw, arreglos_diag = cargar_arreglos()
 if df_raw.empty:
     st.warning('No se pudieron cargar datos.')
     st.stop()
@@ -1133,7 +1082,6 @@ if usar_litros_estaciones:
         df_viajes_ier   = _solo_con_lts(df_viajes_ier)
         df_viajes_raw   = _solo_con_lts(df_viajes_raw)
         df_manejo_raw   = _solo_con_lts(df_manejo_raw)
-        df_arreglos_raw = _solo_con_lts(df_arreglos_raw)
 if not df_manejo_raw.empty:
     MODELO_HOJA.update(df_manejo_raw.dropna(subset=['MODELO']).drop_duplicates('DOMINIO', keep='last')
                                      .set_index('DOMINIO')['MODELO'].to_dict())
@@ -1900,78 +1848,6 @@ if pg == "Dashboard Principal":
             st.info('Se necesitan al menos 2 patentes con score de conducción y consumo para el scatter.')
     else:
         st.info('Sin datos de score de conducción para cruzar con el consumo.')
-    st.divider()
-    st.markdown(f'<div class="sec-title">🔧 Gasto en Arreglos por Patente — {anio_sel}</div>', unsafe_allow_html=True)
-    if df_arreglos_raw is not None and not df_arreglos_raw.empty:
-        _arr = df_arreglos_raw.copy()
-        _d = st.session_state.get('desde_periodo', None)
-        _h = st.session_state.get('hasta_periodo', None)
-        _n_raw = len(_arr)
-        # 1. APLICAR FILTROS DE PATENTE Y MARCA
-        if patentes_sel:
-            _arr = _arr[_arr['DOMINIO'].isin(patentes_sel)]
-        elif marcas_sel and 'MARCA' in df_full.columns:
-            # Obtenemos qué dominios de la telemetría corresponden a las marcas seleccionadas
-            dominios_validos = df_full[df_full['MARCA'].isin(marcas_sel)]['DOMINIO'].unique()
-            _arr = _arr[_arr['DOMINIO'].isin(dominios_validos)]
-        _n_pat = len(_arr)
-        # 2. APLICAR FILTRO DE FECHAS
-        # Solo filtramos por fecha si la planilla realmente trae fechas válidas;
-        # si no hay fechas parseables, mostramos todos los arreglos matcheados.
-        _tiene_fechas = ('MES' in _arr.columns) and _arr['MES'].notna().any()
-        _sin_fechas = False
-        if _tiene_fechas and _d is not None and _h is not None:
-            _arr = _arr[_arr['MES'].notna() & (_arr['MES'] >= _d) & (_arr['MES'] <= _h)]
-        elif _tiene_fechas and 'FECHA' in _arr.columns:
-            _arr = _arr[_arr['FECHA'].dt.year == anio_sel]
-        else:
-            _sin_fechas = True
-        _n_fecha = len(_arr)
-        if _arr.empty:
-            st.info('Sin gastos de arreglos para el período o las unidades seleccionadas.')
-            # Embudo de diagnóstico: muestra en qué filtro se pierden las filas
-            _mes_raw = df_arreglos_raw['MES'].dropna()
-            _rango_txt = f'{_mes_raw.min()} → {_mes_raw.max()}' if not _mes_raw.empty else 'sin fechas válidas en la planilla'
-            _periodo_txt = f'{_d} a {_h}' if (_d is not None and _h is not None) else str(anio_sel)
-            st.caption(
-                f'🔎 Diagnóstico del filtro · registros en planilla: **{_n_raw}** → tras filtro patente/marca: **{_n_pat}** '
-                f'→ tras filtro de fechas ({_periodo_txt}): **{_n_fecha}**. '
-                f'Rango de fechas cargado en la planilla de arreglos: **{_rango_txt}**. '
-                f'Si el rango no cae dentro de {_periodo_txt}, ajustá el filtro *Desde/Hasta* en la barra lateral.'
-            )
-        else:
-            if _sin_fechas:
-                st.warning('⚠️ La planilla de arreglos no tiene fechas válidas, así que se muestran **todos** los arreglos de las unidades seleccionadas (sin filtrar por el período Desde/Hasta). Cargá la columna de fecha en la planilla para poder filtrar por mes.')
-            _gp = (_arr.groupby('DOMINIO').agg(GASTO=('MONTO','sum'),N=('MONTO','count'))
-                       .reset_index().sort_values('GASTO',ascending=False))
-            _gp['MODELO']=_gp['DOMINIO'].apply(asignar_modelo)
-            _tot=_gp['GASTO'].sum()
-            a1,a2,a3=st.columns(3)
-            kpi(a1,'kpi-red','💸 Gasto total arreglos',f'${_tot/1e6:.2f}M',f'{int(_gp["N"].sum())} arreglos')
-            kpi(a2,'kpi-amber','🔧 Patente que más gastó',f'{_gp.iloc[0]["DOMINIO"]}',f'${_gp.iloc[0]["GASTO"]:,.0f}')
-            kpi(a3,'','📊 Promedio por patente',f'${_gp["GASTO"].mean():,.0f}',f'{len(_gp)} patentes')
-            fig_arr=go.Figure([go.Bar(x=_gp['DOMINIO'],y=_gp['GASTO'],
-                marker_color=['#dc3c3d' if v==_gp['GASTO'].max() else '#f18a59' for v in _gp['GASTO']],
-                text=[f'${v:,.0f}' for v in _gp['GASTO']],textposition='outside',textfont=dict(color='#e2e8f0',size=10),
-                customdata=_gp['N'],
-                hovertemplate='<b>%{x}</b><br>Gasto: <b>$%{y:,.0f}</b><br>Arreglos: %{customdata}<extra></extra>')])
-            _prom=_gp['GASTO'].mean()
-            fig_arr.add_hline(y=_prom,line_dash='dot',line_color='#fbb315',line_width=2,annotation_text=f'Prom: ${_prom:,.0f}',annotation_position='top right',annotation_font_color='#fbbf24',annotation_font_size=11)
-            fig_arr.update_layout(paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(color='#e2e8f0'),
-                xaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8',size=10),tickangle=-45),
-                yaxis=dict(gridcolor=GRID,tickfont=dict(color='#94a3b8'),title=dict(text='Gasto en arreglos ($)',font=dict(color='#94a3b8'))),
-                height=420,margin=dict(l=10,r=10,t=30,b=80),showlegend=False)
-            st.plotly_chart(fig_arr, use_container_width=True)
-            st.caption('🔴 Mayor gasto · 🟠 Resto · Línea amarilla = promedio flota · Fuente: Google Sheet de arreglos')
-            with st.expander('📋 Ver detalle de arreglos'):
-                _cols_det=[c for c in ['FECHA','DOMINIO','MONTO','DESCRIPCION'] if c in _arr.columns]
-                _det=_arr.sort_values('FECHA',ascending=False)[_cols_det].copy()
-                _det=_det.rename(columns={'FECHA':'Fecha','DOMINIO':'Patente','MONTO':'Monto','DESCRIPCION':'Descripción'})
-                if 'Monto' in _det.columns: _det['Monto']=_det['Monto'].apply(lambda x:f'${x:,.0f}')
-                st.dataframe(_det, use_container_width=True, hide_index=True)
-    else:
-        _arr_err = arreglos_diag.get('err','') if isinstance(arreglos_diag,dict) else ''
-        st.info(f'⚠️ No hay datos de arreglos disponibles. ({_arr_err}) Revisá la pestaña 🔧 Diagnóstico.')
     st.divider()
     with st.expander(f'Ver datos completos {anio_sel}'):
         cols_s=[c for c in ['DOMINIO','MARCA','MODELO','FECHA','KM','LITROS','L100KM','RALENTI_PCT','RALENTI'] if c in df.columns]
@@ -2795,19 +2671,6 @@ elif pg == "🔧 Diagnóstico":
         {_icon} <b>{d['modelo']}</b> · gid={d['gid']} · HTTP <span style="color:{_color};font-weight:700;">{d['status']}</span> · filas: {d['rows']} · {d['err']}
         · patentes: {d.get('patentes','—')} · meses: {d.get('meses','—')}<br>
         Columnas usadas → {_usadas}
-        </div>""", unsafe_allow_html=True)
-    st.markdown('## 🔧 Arreglos / Reparaciones')
-    _ok_arr = (df_arreglos_raw is not None) and (not df_arreglos_raw.empty)
-    if _ok_arr:
-        _det_arr = f'{len(df_arreglos_raw):,} arreglos · {df_arreglos_raw["DOMINIO"].nunique()} patentes · ${df_arreglos_raw["MONTO"].sum():,.0f} gasto total'
-    else:
-        _det_arr = f'Sin datos de arreglos. {arreglos_diag.get("err","")}'
-    _diag_card('Gasto en arreglos', _ok_arr, _det_arr, f'Sheet: {ARREGLOS_SHEET_ID} · gid={ARREGLOS_GID}')
-    if isinstance(arreglos_diag, dict):
-        st.markdown(f"""
-        <div style="background:#0f172a;border:1px solid #334155;border-radius:6px;padding:6px 10px;margin:3px 0;font-size:.78rem;font-family:monospace;color:#e2e8f0;">
-        Columnas detectadas → patente: <code>{arreglos_diag.get('col_dom')}</code> · fecha: <code>{arreglos_diag.get('col_fecha')}</code> · monto: <code>{arreglos_diag.get('col_monto')}</code><br>
-        Columnas en hoja: {arreglos_diag.get('cols')}
         </div>""", unsafe_allow_html=True)
     st.divider()
     st.markdown('### 📋 Muestra de telemetría')
